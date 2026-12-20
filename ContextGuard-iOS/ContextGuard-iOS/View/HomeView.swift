@@ -19,6 +19,9 @@ struct HomeView: View {
     @State private var previewDocument: Document? = nil
     @State private var useGridView: Bool = false
     @State private var showClearConfirmation = false
+    /// Measured height of the document list's content, so the non-scrolling list
+    /// grows with Dynamic Type and long titles instead of clipping rows.
+    @State private var listContentHeight: CGFloat?
 
     private var layout: AppLayout { AppLayout.current(for: sizeClass) }
     private var isCompact: Bool { sizeClass == .compact }
@@ -128,11 +131,9 @@ struct HomeView: View {
 
     // MARK: - List View
 
-    /// Row height: DocumentRowView uses padding(12/16) + minHeight(44/80) + listRowInsets(4+4).
-    /// Compact: ~86pt. Regular: ~105pt (includes preview text line).
     private var listDocumentsView: some View {
-        let rowHeight: CGFloat = isCompact ? 86 : 105
-        let listHeight = CGFloat(checker.documents.count) * rowHeight + 8
+        // First-layout estimate only; replaced by the measured content height.
+        let estimatedHeight = CGFloat(checker.documents.count) * (isCompact ? 86 : 105) + 8
 
         return List {
             ForEach(checker.documents, id: \.id) { doc in
@@ -159,8 +160,13 @@ struct HomeView: View {
         .listStyle(.plain)
         .scrollDisabled(true)
         .scrollContentBackground(.hidden)
-        //.contentMargins(.vertical, 0, for: .scrollContent)
-        .frame(height: listHeight)
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+        } action: { _, newHeight in
+            // The first report can arrive before any row is laid out.
+            if newHeight > 1 { listContentHeight = newHeight }
+        }
+        .frame(height: listContentHeight ?? estimatedHeight)
     }
 
     // MARK: - Grid View (iPad)
