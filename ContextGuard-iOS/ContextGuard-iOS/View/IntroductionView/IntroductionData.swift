@@ -93,7 +93,7 @@ enum DemoData {
 
     static let twoDocIssues: [ConsistencyIssue] = [
         ConsistencyIssue(
-            severity: "HIGH",
+            severity: .high,
             rationale: "The trip destination is completely different across the two documents.",
             sourceText: "trip to the Science Museum in the city center",
             sourceDocument: "DemoScienceMuseumTrip.txt",
@@ -102,7 +102,7 @@ enum DemoData {
             suggestedFix: "Confirm the actual destination — Science Museum or Water Park — and update both documents."
         ),
         ConsistencyIssue(
-            severity: "MEDIUM",
+            severity: .medium,
             rationale: "The trip date and departure time are contradictory.",
             sourceText: "Monday, June 1st at 8:00 AM",
             sourceDocument: "DemoScienceMuseumTrip.txt",
@@ -111,7 +111,7 @@ enum DemoData {
             suggestedFix: "Align the trip date — parents need one consistent date and time."
         ),
         ConsistencyIssue(
-            severity: "MEDIUM",
+            severity: .medium,
             rationale: "The food instructions directly contradict each other.",
             sourceText: "bring a packed lunch from home",
             sourceDocument: "DemoScienceMuseumTrip.txt",
@@ -120,7 +120,7 @@ enum DemoData {
             suggestedFix: "Clarify whether students should pack lunch or if food is provided."
         ),
         ConsistencyIssue(
-            severity: "MEDIUM",
+            severity: .medium,
             rationale: "The dress code contradicts across documents.",
             sourceText: "must wear their blue school uniform",
             sourceDocument: "DemoScienceMuseumTrip.txt",
@@ -140,7 +140,7 @@ enum DemoData {
 
     static let singleDocIssues: [ConsistencyIssue] = [
         ConsistencyIssue(
-            severity: "HIGH",
+            severity: .high,
             rationale: "The snack policy directly contradicts the camp shop description.",
             sourceText: "No candy, soda, or sugary snacks are allowed",
             sourceDocument: "DemoSummerCampGuide.txt",
@@ -149,7 +149,7 @@ enum DemoData {
             suggestedFix: "Decide whether candy and soda are banned or sold — remove one of the conflicting statements."
         ),
         ConsistencyIssue(
-            severity: "HIGH",
+            severity: .high,
             rationale: "The hat policy contradicts itself within the same document.",
             sourceText: "must always wear a sun hat",
             sourceDocument: "DemoSummerCampGuide.txt",
@@ -158,7 +158,7 @@ enum DemoData {
             suggestedFix: "Clarify whether hats are required outside or banned entirely."
         ),
         ConsistencyIssue(
-            severity: "HIGH",
+            severity: .high,
             rationale: "The grading section says there are no tests, but then describes a final exam.",
             sourceText: "There are no tests at this camp",
             sourceDocument: "DemoSummerCampGuide.txt",

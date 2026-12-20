@@ -60,7 +60,7 @@ struct ResultsView: View {
                 checker.addDocument(Document(id: UUID(), title: "DocB_Penguins.txt", content: "..."))
                 checker.issues = [
                     ConsistencyIssue(
-                        severity: "HIGH",
+                        severity: .high,
                         rationale: "The habitat of Emperor penguins is described contradictorily.",
                         sourceText: "They are native to Antarctica",
                         sourceDocument: "DocA_Penguins.txt",
@@ -69,7 +69,7 @@ struct ResultsView: View {
                         suggestedFix: "Emperor penguins are native to Antarctica, not the Arctic."
                     ),
                     ConsistencyIssue(
-                        severity: "LOW",
+                        severity: .low,
                         rationale: "Diet sources differ between documents.",
                         sourceText: "fish, squid, and krill",
                         sourceDocument: "DocA_Penguins.txt",

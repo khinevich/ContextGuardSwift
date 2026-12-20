@@ -19,9 +19,10 @@ struct DocumentColorRegistry {
         return titles.filter { seen.insert($0).inserted }
     }
 
+    /// Unknown titles (e.g. a file name the model got wrong) get neutral gray
+    /// instead of silently borrowing the first document's color.
     static func color(for title: String, among allTitles: [String]) -> Color {
-        let ordered = uniqueOrdered(allTitles)
-        let index = ordered.firstIndex(of: title) ?? 0
+        guard let index = uniqueOrdered(allTitles).firstIndex(of: title) else { return .gray }
         return palette[index % palette.count]
     }
 }
@@ -74,18 +75,10 @@ struct IssueCard: View {
 
     // Severity colors — red/orange/yellow only for the badge, never for documents
     private var severityColor: Color {
-        switch issue.severity.uppercased() {
-        case "HIGH":   return .red
-        case "MEDIUM": return .orange
-        case "LOW":    return Color(red: 0.82, green: 0.68, blue: 0.15)
-        default:       return .gray
-        }
-    }
-
-    private var severityIcon: String {
-        switch issue.severity.uppercased() {
-        case "HIGH", "MEDIUM", "LOW": return "exclamationmark"
-        default: return "questionmark"
+        switch issue.severity {
+        case .high:   return .red
+        case .medium: return .orange
+        case .low:    return Color(red: 0.82, green: 0.68, blue: 0.15)
         }
     }
 
@@ -126,7 +119,7 @@ struct IssueCard: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: severityIcon)
+            Image(systemName: "exclamationmark")
                 .font(.caption.bold())
                 .foregroundStyle(.white)
                 .frame(width: 32, height: 32)
@@ -144,7 +137,7 @@ struct IssueCard: View {
 
             Spacer()
 
-            Text(issue.severity.uppercased())
+            Text(issue.severity.label)
                 .font(.caption2.bold())
                 .foregroundStyle(severityColor)
                 .padding(.horizontal, 8)
@@ -386,7 +379,7 @@ private struct PageFold: Shape {
 #Preview("Issue Card — HIGH") {
     IssueCard(
         issue: ConsistencyIssue(
-            severity: "HIGH",
+            severity: .high,
             rationale: "The habitat of Emperor penguins is described contradictorily across documents.",
             sourceText: "They are native to Antarctica",
             sourceDocument: "DocA_Penguins.txt",
@@ -404,7 +397,7 @@ private struct PageFold: Shape {
 #Preview("Same Document — MEDIUM") {
     IssueCard(
         issue: ConsistencyIssue(
-            severity: "MEDIUM",
+            severity: .medium,
             rationale: "Paragraph 2 contradicts paragraph 5 within the same document.",
             sourceText: "The project deadline is March 15th",
             sourceDocument: "Meeting_Notes.txt",

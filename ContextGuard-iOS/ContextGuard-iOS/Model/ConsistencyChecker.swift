@@ -269,7 +269,7 @@ class ConsistencyChecker {
             let srcP = locateParagraph(quote: issue.sourceText, inDocument: issue.sourceDocument)
             let tgtP = locateParagraph(quote: issue.targetText, inDocument: issue.targetDocument)
 
-            report += "Issue #\(index + 1) [\(issue.severity.uppercased())]\n"
+            report += "Issue #\(index + 1) [\(issue.severity.label)]\n"
             report += issue.rationale + "\n\n"
             report += "  \(issue.sourceDocument)"
             if srcP > 0 { report += " (Paragraph \(srcP))" }
