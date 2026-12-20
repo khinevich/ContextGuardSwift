@@ -25,6 +25,8 @@ class ConsistencyChecker {
     var documents: [Document] = []
     var issues: [ConsistencyIssue] = []
     var state: CheckingState = .idle
+    /// Text report of the last completed check, written once when the check finishes.
+    private(set) var reportURL: URL?
 
     var canAddMore: Bool { remainingSlots > 0 }
     var remainingSlots: Int { Self.maxDocuments - documents.count }
@@ -43,6 +45,7 @@ class ConsistencyChecker {
     func clear() {
         documents.removeAll()
         issues.removeAll()
+        reportURL = nil
         state = .idle
     }
 
@@ -50,6 +53,7 @@ class ConsistencyChecker {
     /// so the user can fix the cause (e.g. enable Apple Intelligence) and run the check again.
     func returnToDocuments() {
         issues.removeAll()
+        reportURL = nil
         state = .idle
     }
 
@@ -176,8 +180,7 @@ class ConsistencyChecker {
                 to: buildChunkedText(),
                 generating: [ConsistencyIssue].self
             )
-            issues = response.content
-            state = .completed
+            complete(with: response.content)
         } catch let error as LanguageModelSession.GenerationError {
             switch error {
             case .exceededContextWindowSize:
@@ -202,9 +205,9 @@ class ConsistencyChecker {
         let allContent = documents.map(\.content).joined(separator: " ")
 
         if titles.contains("DemoScienceMuseumTrip.txt") && titles.contains("Teacher_Trip_Update.txt") {
-            issues = DemoData.twoDocIssues
+            complete(with: DemoData.twoDocIssues)
         } else if allContent.contains("sun hat") && allContent.contains("Hats are not allowed") {
-            issues = DemoData.singleDocIssues
+            complete(with: DemoData.singleDocIssues)
         } else {
             state = .failed(
                 "On-device AI (Apple Intelligence) is not available in this environment. " +
@@ -214,7 +217,11 @@ class ConsistencyChecker {
             )
             return
         }
+    }
 
+    private func complete(with foundIssues: [ConsistencyIssue]) {
+        issues = foundIssues
+        reportURL = writeReportFile()
         state = .completed
     }
 
@@ -245,7 +252,7 @@ class ConsistencyChecker {
         return report
     }
 
-    func exportToFile() -> URL? {
+    private func writeReportFile() -> URL? {
         let text = exportAsText()
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ContextGuard_Report.txt")
         do {

@@ -45,7 +45,7 @@ struct ContentView: View {
                         .tint(.accentColor)
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        if let fileURL = checker.exportToFile() {
+                        if let fileURL = checker.reportURL {
                             ShareLink(
                                 item: fileURL,
                                 preview: SharePreview("Context Guard Report", image: Image(systemName: "doc.text"))
