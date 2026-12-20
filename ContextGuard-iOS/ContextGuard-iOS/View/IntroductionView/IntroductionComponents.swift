@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 26.0, *)
 struct InfoCard<Content: View>: View {
     let icon: String
     let color: Color
@@ -36,7 +35,6 @@ struct InfoCard<Content: View>: View {
     }
 }
 
-@available(iOS 26.0, *)
 struct TipRow: View {
     let icon: String
     let color: Color

@@ -11,7 +11,6 @@ import FoundationModels
 
 /// Severity scale, ranked by kind of conflict (see Documentation/INCONSISTENCIES.md, section 7).
 /// An enum so the model can only return one of the three levels.
-@available(iOS 26.0, *)
 @Generable
 enum Severity {
     case high, medium, low
@@ -20,7 +19,6 @@ enum Severity {
     var label: String { String(describing: self).uppercased() }
 }
 
-@available(iOS 26.0, *)
 @Generable(description: "A factual contradiction between two text passages")
 struct ConsistencyIssue {
     @Guide(description: "high = direct factual conflict (place A vs place B). medium = numerical or temporal mismatch (date, price, time). low = minor or implicit conflict.")

@@ -9,7 +9,6 @@ import SwiftUI
 
 // MARK: - Demo Steps
 
-@available(iOS 26.0, *)
 enum DemoStep: Int, CaseIterable {
     case welcome
     case twoDocs
@@ -66,7 +65,6 @@ enum DemoStep: Int, CaseIterable {
 
 // MARK: - Demo Data
 
-@available(iOS 26.0, *)
 enum DemoData {
 
     static func loadTextResource(_ name: String) -> String? {

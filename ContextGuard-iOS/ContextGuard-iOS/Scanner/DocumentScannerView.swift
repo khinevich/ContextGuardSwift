@@ -1,5 +1,5 @@
 //
-//  SwiftUIView.swift
+//  DocumentScannerView.swift
 //  ContextGuard
 //
 //  Created by Mikhail Khinevich on 27.02.26.
@@ -46,7 +46,6 @@ struct DocumentScannerView: UIViewControllerRepresentable {
         }
         
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            print("Scanner failed with error: \(error.localizedDescription)")
             onCancel()
         }
     }

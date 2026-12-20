@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 26.0, *)
 struct HomeView: View {
     var checker: ConsistencyChecker
     @Binding var showFileImporter: Bool
@@ -337,7 +336,6 @@ struct HomeView: View {
 
 // MARK: - Previews
 
-@available(iOS 26.0, *)
 #Preview("Home — Empty") {
     @Previewable @State var showFiles = false
     @Previewable @State var showScanner = false
@@ -349,7 +347,6 @@ struct HomeView: View {
     }
 }
 
-@available(iOS 26.0, *)
 #Preview("Home — With Documents") {
     @Previewable @State var showFiles = false
     @Previewable @State var showScanner = false

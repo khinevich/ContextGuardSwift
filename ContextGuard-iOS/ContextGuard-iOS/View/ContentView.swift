@@ -1,7 +1,6 @@
 import SwiftUI
 internal import UniformTypeIdentifiers
 
-@available(iOS 26.0, *)
 struct ContentView: View {
     @State private var checker = ConsistencyChecker()
     @State private var showFileImporter = false
@@ -124,7 +123,6 @@ struct ContentView: View {
     }
 }
 
-@available(iOS 26.0, *)
 #Preview("Content View") {
     ContentView()
 }

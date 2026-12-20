@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 26.0, *)
 struct DemoFlowView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -226,7 +225,6 @@ struct DemoFlowView: View {
 
 // MARK: - Previews
 
-@available(iOS 26.0, *)
 #Preview("Demo Flow") {
     DemoFlowView()
 }

@@ -9,7 +9,6 @@ import SwiftUI
 
 // MARK: - Welcome Step
 
-@available(iOS 26.0, *)
 struct IntroductionWelcomeView: View {
     var body: some View {
         VStack(spacing: 20) {
@@ -87,7 +86,6 @@ struct IntroductionWelcomeView: View {
 
 // MARK: - Document Step
 
-@available(iOS 26.0, *)
 struct IntroductionDocumentStepView: View {
     let title: String
     let icon: String
@@ -133,7 +131,6 @@ struct IntroductionDocumentStepView: View {
 
 // MARK: - Results Step
 
-@available(iOS 26.0, *)
 struct IntroductionResultsView: View {
     let docCount: Int
     let description: String
@@ -175,7 +172,6 @@ struct IntroductionResultsView: View {
 
 // MARK: - Tips Step
 
-@available(iOS 26.0, *)
 struct IntroductionTipsView: View {
     let onFinish: () -> Void
 

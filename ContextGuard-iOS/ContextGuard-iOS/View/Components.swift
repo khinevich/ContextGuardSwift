@@ -62,7 +62,6 @@ struct ActionCard: View {
 
 // MARK: - Issue Card
 
-@available(iOS 26.0, *)
 struct IssueCard: View {
     let issue: ConsistencyIssue
     let index: Int
@@ -366,7 +365,6 @@ private struct PageFold: Shape {
 
 // MARK: - Previews
 
-@available(iOS 26.0, *)
 #Preview("Action Cards") {
     HStack(spacing: 20) {
         ActionCard(icon: "folder.badge.plus", title: "Import Files", subtitle: "Select .txt or .pdf", color: .blue) {}
@@ -375,7 +373,6 @@ private struct PageFold: Shape {
     .padding(40)
 }
 
-@available(iOS 26.0, *)
 #Preview("Issue Card — HIGH") {
     IssueCard(
         issue: ConsistencyIssue(
@@ -393,7 +390,6 @@ private struct PageFold: Shape {
     .padding(40)
 }
 
-@available(iOS 26.0, *)
 #Preview("Same Document — MEDIUM") {
     IssueCard(
         issue: ConsistencyIssue(

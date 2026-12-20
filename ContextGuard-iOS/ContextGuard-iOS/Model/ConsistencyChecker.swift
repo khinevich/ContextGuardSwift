@@ -11,7 +11,6 @@ import PDFKit
 
 import FoundationModels
 
-@available(iOS 26.0, *)
 @MainActor
 @Observable
 class ConsistencyChecker {

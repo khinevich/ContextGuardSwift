@@ -1,5 +1,5 @@
 //
-//  SwiftUIView.swift
+//  DocumentGridItemView.swift
 //  ContextGuard
 //
 //  Created by Mikhail Khinevich on 28.02.26.

@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-@available(iOS 26.0, *)
 struct ResultsView: View {
     var checker: ConsistencyChecker
 
@@ -48,7 +47,6 @@ struct ResultsView: View {
     }
 }
 
-@available(iOS 26.0, *)
 #Preview("Results — Issues Found") {
     let checker = ConsistencyChecker()
 
@@ -82,7 +80,6 @@ struct ResultsView: View {
     }
 }
 
-@available(iOS 26.0, *)
 #Preview("Results — All Clear") {
     let checker = ConsistencyChecker()
 

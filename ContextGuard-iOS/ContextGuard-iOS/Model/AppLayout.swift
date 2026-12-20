@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  AppLayout.swift
 //  ContextGuard
 //
 //  Created by Mikhail Khinevich on 27.02.26.
