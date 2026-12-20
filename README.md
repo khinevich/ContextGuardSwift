@@ -61,21 +61,22 @@ Context Guard uses Apple's **Foundation Models** framework (`LanguageModelSessio
 2. **Chunks** text into labeled paragraphs and builds a single prompt-ready string
 3. **Analyzes** using guided generation (`@Generable` structs) to produce structured results — severity level, exact contradicting quotes, paragraph locations, and suggested fixes
 
-### Key Constraint: 4096 Token Context Window
+### Key Constraint: The Context Window
 
-Apple's on-device model has a **4096-token limit** per session (~3,000 words). This means:
+Apple's on-device model reads a limited number of tokens per session: **4,096 tokens** (~3,000 words) on iOS 26. On iOS 27 the system reports the size at runtime, and it can be larger (8,192 tokens in the iOS 27.3 simulator). This means:
 
 - The app targets short documents (1–3 pages each)
 - Maximum **3 documents** can be checked simultaneously
-- The prompt itself (system instructions + persona definition) consumes tokens, so the user's text budget is smaller than 4096
-- For longer inputs, text is chunked into overlapping paragraph windows
+- All documents are analyzed together in **one pass**, so the model can compare every paragraph with every other one. Nothing is split into separate windows
+- The prompt itself (instructions and the output schema) and the model's answer also use tokens, so the user's text budget is smaller than the full window
+- Before the check runs, the app counts the tokens with `SystemLanguageModel.tokenCount(for:)` and compares them with the model's `contextSize`. If the text is too long, the check stops and tells the user how much to remove, instead of analyzing only part of it
 
-This constraint is why the app limits imports to 3 documents — it ensures the full text plus prompt fit within the on-device model's context window while leaving room for structured output.
+This constraint is why the app limits imports to 3 documents: the full text plus the prompt has to fit in the on-device model's context window, with room left for the structured output.
 
 ## Requirements
 
 - iPhone 15 Pro / iPad with M-series chip or newer
-- iOS/iPadOS 26 or later
+- iOS/iPadOS 26.4 or later
 - Apple Intelligence enabled in Settings → Apple Intelligence & Siri
 
 Built with Xcode 26 as an App Playground (.swiftpm). Runs entirely offline.
