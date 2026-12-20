@@ -14,17 +14,17 @@ In educational settings, legal research, and technical documentation, informatio
 
 Example: Document A says "Emperor penguins are native to Antarctica" while Document B says "Emperor penguins are commonly found in the Arctic." A human reader may not notice this contradiction across files, but it undermines the reliability of the entire knowledge base.
 
-**Context Guard** is an on-device AI tool that acts as a quality assurance layer. It checks a small set of documents (1–3 pages) for factual, semantic, and logical contradictions — entirely on-device, with zero data leaving the iPhone or iPad.
+**Context Guard** is an on-device AI tool that acts as a quality assurance layer. It checks a small set of documents (1–3 pages) for factual contradictions, both between documents and within a single one — entirely on-device, with zero data leaving the iPhone or iPad.
 
 ## What is an Inconsistency?
 
 An **inconsistency** is defined as: an unintentional violation of coherence that creates extraneous cognitive load by presenting contradictory information about the same entity or concept.
 
-For natural language documents, Context Guard focuses on two adapted categories:
+The research behind this work describes several categories of inconsistency. For natural language documents, two of them carry over:
 
-1. **Semantic/Factual Inconsistencies**: The same entity is described contradictorily across documents or within a single document. Example: Doc A says "The meeting is on Tuesday" while Doc B says "The meeting is scheduled for Thursday."
+1. **Semantic/Factual Inconsistencies** (what Context Guard checks): The same entity is described with conflicting facts, such as a different place, date, price or rule, across documents or within a single document. Example: Doc A says "The meeting is on Tuesday" while Doc B says "The meeting is scheduled for Thursday."
 
-2. **Structural/Scope Inconsistencies**: A summary, heading, or table of contents does not match the actual body text. Example: A syllabus lists 5 modules in the overview, but only 4 modules are described in the body.
+2. **Structural/Scope Inconsistencies** (not checked yet): A summary, heading, count or table of contents does not match the body text. Example: A syllabus lists 5 modules in the overview, but only 4 modules are described in the body. The current prompt does not ask the model to look for these, so the app may miss them. This is planned future work.
 
 ## Theoretical Foundation
 
