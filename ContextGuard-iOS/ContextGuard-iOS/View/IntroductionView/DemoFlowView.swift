@@ -9,7 +9,6 @@ import SwiftUI
 
 @available(iOS 26.0, *)
 struct DemoFlowView: View {
-    var checker: ConsistencyChecker
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -229,5 +228,5 @@ struct DemoFlowView: View {
 
 @available(iOS 26.0, *)
 #Preview("Demo Flow") {
-    DemoFlowView(checker: ConsistencyChecker())
+    DemoFlowView()
 }

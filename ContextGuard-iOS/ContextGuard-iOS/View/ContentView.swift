@@ -85,7 +85,7 @@ struct ContentView: View {
         }
         // MARK: - Demo
         .fullScreenCover(isPresented: $showDemo) {
-            DemoFlowView(checker: checker)
+            DemoFlowView()
         }
         .overlay {
             if isReadingScan {
