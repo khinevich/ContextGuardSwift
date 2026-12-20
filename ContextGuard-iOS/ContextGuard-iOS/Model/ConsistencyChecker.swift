@@ -46,6 +46,13 @@ class ConsistencyChecker {
         state = .idle
     }
 
+    /// Leaves an error or result screen but keeps the loaded documents,
+    /// so the user can fix the cause (e.g. enable Apple Intelligence) and run the check again.
+    func returnToDocuments() {
+        issues.removeAll()
+        state = .idle
+    }
+
     // MARK: - File Import
 
     func importFiles(from urls: [URL]) {

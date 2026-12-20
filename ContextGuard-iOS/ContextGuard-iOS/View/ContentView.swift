@@ -29,7 +29,7 @@ struct ContentView: View {
                     ResultsView(checker: checker)
                 case .failed(let message):
                     ErrorView(message: message) {
-                        withAnimation { checker.clear() }
+                        withAnimation { checker.returnToDocuments() }
                     }
                 }
             }
