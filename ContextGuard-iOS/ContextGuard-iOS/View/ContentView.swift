@@ -1,4 +1,5 @@
 import SwiftUI
+internal import UniformTypeIdentifiers
 
 @available(iOS 26.0, *)
 struct ContentView: View {
