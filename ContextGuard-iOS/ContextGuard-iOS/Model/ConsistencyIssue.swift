@@ -7,7 +7,6 @@
 
 import Foundation
 
-#if canImport(FoundationModels)
 import FoundationModels
 
 @available(iOS 26.0, *)
@@ -34,18 +33,3 @@ struct ConsistencyIssue {
     @Guide(description: "One concrete action to resolve the contradiction. Example: 'Confirm whether the trip is to the museum or water park and update both documents.'")
     var suggestedFix: String
 }
-
-#else
-
-// Fallback when FoundationModels is not available (Swift Playgrounds, older Xcode)
-struct ConsistencyIssue {
-    var severity: String
-    var rationale: String
-    var sourceText: String
-    var sourceDocument: String
-    var targetText: String
-    var targetDocument: String
-    var suggestedFix: String
-}
-
-#endif

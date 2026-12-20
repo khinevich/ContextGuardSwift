@@ -9,9 +9,7 @@ import Foundation
 import Observation
 import PDFKit
 
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
 @available(iOS 26.0, *)
 @MainActor
@@ -173,14 +171,9 @@ class ConsistencyChecker {
         state = .analyzing
         issues.removeAll()
 
-        #if canImport(FoundationModels)
         await runCheckWithFoundationModels()
-        #else
-        await runCheckMock()
-        #endif
     }
 
-    #if canImport(FoundationModels)
     private func runCheckWithFoundationModels() async {
         let model = SystemLanguageModel.default
         switch model.availability {
@@ -238,31 +231,6 @@ class ConsistencyChecker {
             state = .failed("Unexpected error: \(error.localizedDescription)")
         }
     }
-    #endif
-
-    // MARK: - Mock Fallback
-
-    private func runCheckMock() async {
-        try? await Task.sleep(for: .seconds(2))
-
-        let titles = documents.map(\.title)
-        let allContent = documents.map(\.content).joined(separator: " ")
-
-        if titles.contains("DemoScienceMuseumTrip.txt") && titles.contains("Teacher_Trip_Update.txt") {
-            complete(with: DemoData.twoDocIssues)
-        } else if allContent.contains("sun hat") && allContent.contains("Hats are not allowed") {
-            complete(with: DemoData.singleDocIssues)
-        } else {
-            state = .failed(
-                "On-device AI (Apple Intelligence) is not available in this environment. " +
-                "To run a real consistency check, open this project in Xcode 26 and deploy " +
-                "to a physical device with Apple Intelligence enabled.\n\n" +
-                "Tap \"Interactive Demo\" on the home screen to see how the app works."
-            )
-            return
-        }
-    }
-
     private func complete(with foundIssues: [ConsistencyIssue]) {
         issues = foundIssues
         reportURL = writeReportFile()
