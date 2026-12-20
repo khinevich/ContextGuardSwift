@@ -89,8 +89,11 @@ class ConsistencyChecker {
     }
 
     private func loadDocument(from url: URL) -> Document? {
-        guard url.startAccessingSecurityScopedResource() else { return nil }
-        defer { url.stopAccessingSecurityScopedResource() }
+        // Returns false for URLs that need no scoped access; those are still readable.
+        let didStartAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didStartAccess { url.stopAccessingSecurityScopedResource() }
+        }
 
         let title = url.lastPathComponent
         let text: String?
