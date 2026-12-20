@@ -111,10 +111,16 @@ struct IntroductionDocumentStepView: View {
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 8) {
-                ForEach(docs, id: \.id) { doc in
-                    DemoDocumentRow(doc: doc, allTitles: titles) {
+                ForEach(docs) { doc in
+                    Button {
                         onPreview(doc)
+                    } label: {
+                        DocumentRowView(
+                            document: doc,
+                            accentColor: DocumentColorRegistry.color(for: doc.title, among: titles)
+                        )
                     }
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -125,57 +131,10 @@ struct IntroductionDocumentStepView: View {
     }
 }
 
-// MARK: - Analyzing Step
-
-@available(iOS 26.0, *)
-struct IntroductionAnalyzingView: View {
-    let docs: [Document]
-    let onFinish: () -> Void
-
-    var body: some View {
-        VStack(spacing: 24) {
-            Spacer().frame(height: 40)
-
-            ProgressView()
-                .controlSize(.large)
-
-            Text("Analyzing \(docs.count) document\(docs.count == 1 ? "" : "s")...")
-                .font(.title3.weight(.medium))
-
-            Text("The on-device AI is cross-referencing text for factual contradictions.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-
-            VStack(spacing: 6) {
-                ForEach(docs, id: \.id) { doc in
-                    HStack(spacing: 8) {
-                        Image(systemName: "doc.text.fill")
-                            .foregroundStyle(.blue)
-                            .font(.caption)
-                        Text(doc.title)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Spacer().frame(height: 40)
-        }
-        .onAppear {
-            Task {
-                try? await Task.sleep(for: .seconds(2.5))
-                onFinish()
-            }
-        }
-    }
-}
-
 // MARK: - Results Step
 
 @available(iOS 26.0, *)
 struct IntroductionResultsView: View {
-    let issueCount: Int
     let docCount: Int
     let description: String
     let issues: [ConsistencyIssue]
@@ -186,7 +145,7 @@ struct IntroductionResultsView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            ResultBanner(count: issueCount, docCount: docCount, hasIssues: issueCount > 0)
+            ResultSummaryBanner(issueCount: issues.count, documentCount: docCount)
 
             if !description.isEmpty {
                 Text(.init(description))
@@ -203,25 +162,12 @@ struct IntroductionResultsView: View {
                 }
             }
 
-            if issueCount > 0 {
+            if issues.isEmpty {
+                AllClearView(message: "No contradictions were detected. The library guide is internally consistent — all its facts align.")
+            } else {
                 ForEach(Array(issues.enumerated()), id: \.offset) { index, issue in
                     IssueCard(issue: issue, index: index + 1, allDocumentTitles: allTitles)
                 }
-            } else {
-                VStack(spacing: 16) {
-                    Image(systemName: "party.popper.fill")
-                        .font(.system(size: 48))
-                        .foregroundStyle(.green)
-
-                    Text("All Clear!")
-                        .font(.title3.weight(.medium))
-
-                    Text("No contradictions were detected. The library guide is internally consistent — all its facts align.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.vertical, 20)
             }
         }
     }

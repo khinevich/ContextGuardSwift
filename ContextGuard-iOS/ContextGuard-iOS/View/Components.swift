@@ -246,6 +246,131 @@ struct IssueCard: View {
     }
 }
 
+// MARK: - Result Summary Banner
+
+/// "N Issues Found / Checked N documents" header, shared by the real results and the demo.
+struct ResultSummaryBanner: View {
+    let issueCount: Int
+    let documentCount: Int
+
+    private var hasIssues: Bool { issueCount > 0 }
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: hasIssues ? "exclamationmark.triangle.fill" : "checkmark.shield.fill")
+                .font(.system(size: 36))
+                .foregroundStyle(hasIssues ? .orange : .green)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Group {
+                    if hasIssues {
+                        Text("^[\(issueCount) Issue](inflect: true) Found")
+                    } else {
+                        Text("No Contradictions Found")
+                    }
+                }
+                .font(.title2.bold())
+
+                Text("Checked ^[\(documentCount) document](inflect: true)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+        }
+        .padding(20)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+// MARK: - All Clear
+
+/// Shown in place of the issue list when no contradictions were found.
+struct AllClearView: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "party.popper.fill")
+                .font(.system(size: 48))
+                .foregroundStyle(.green)
+
+            Text("All Clear")
+                .font(.title3.weight(.medium))
+
+            Text(message)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.vertical, 32)
+    }
+}
+
+// MARK: - Page Thumbnail
+
+/// A tiny "page" that renders the start of a document's real text,
+/// so each document gets a unique, Files-app-like preview.
+struct PageThumbnail: View {
+    enum Size {
+        /// Row thumbnail (44 × 56).
+        case small
+        /// Grid card (120 × 160) with a folded corner.
+        case large
+    }
+
+    let text: String
+    var size: Size = .small
+    /// Tints the border with the document's color; `nil` uses a neutral gray hairline.
+    var borderColor: Color? = nil
+
+    var body: some View {
+        let isLarge = size == .large
+        let cornerRadius: CGFloat = isLarge ? 8 : 4
+
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(.background)
+                .shadow(color: .black.opacity(isLarge ? 0.15 : 0.1), radius: isLarge ? 4 : 2, y: isLarge ? 2 : 1)
+
+            Text(String(text.prefix(isLarge ? 300 : 100)))
+                .font(.system(size: isLarge ? 5 : 4, design: .monospaced))
+                .foregroundStyle(.secondary.opacity(isLarge ? 0.6 : 0.5))
+                .lineSpacing(1)
+                .padding(isLarge ? 8 : 4)
+
+            if isLarge {
+                PageFold()
+                    .fill(.gray.opacity(0.15))
+                    .frame(width: 16, height: 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+        }
+        .frame(width: isLarge ? 120 : 44, height: isLarge ? 160 : 56)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .strokeBorder(
+                    borderColor?.opacity(0.3) ?? .gray.opacity(0.2),
+                    lineWidth: borderColor == nil ? 0.5 : 1
+                )
+        )
+        .accessibilityHidden(true)
+    }
+}
+
+/// Triangle for the folded top-right page corner.
+private struct PageFold: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.closeSubpath()
+        return path
+    }
+}
+
 // MARK: - Previews
 
 @available(iOS 26.0, *)

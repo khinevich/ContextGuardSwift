@@ -101,7 +101,7 @@ struct ContentView: View {
         .alert("File Limit", isPresented: $showDroppedAlert) {
             Button("OK") {}
         } message: {
-            Text("\(droppedFilesCount) file\(droppedFilesCount == 1 ? " was" : "s were") not imported. The maximum amount of documents, due to LLM Token restrictions, is: \(ConsistencyChecker.maxDocuments)")
+            Text("^[\(droppedFilesCount) file](inflect: true) could not be imported. Because of the on-device AI's token limit, you can check up to \(ConsistencyChecker.maxDocuments) documents at a time.")
         }
     }
 }

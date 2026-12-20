@@ -20,10 +20,13 @@ struct ResultsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                summaryBanner
+                ResultSummaryBanner(
+                    issueCount: checker.issues.count,
+                    documentCount: checker.documents.count
+                )
 
                 if checker.issues.isEmpty {
-                    allClearView
+                    AllClearView(message: "No contradictions were detected between your documents.")
                 } else {
                     issuesList
                 }
@@ -31,52 +34,6 @@ struct ResultsView: View {
             .padding(.vertical, 24)
             .padding(.horizontal, layout.horizontalPadding)
         }
-    }
-
-    // MARK: - Summary
-
-    private var summaryBanner: some View {
-        HStack(spacing: 16) {
-            Image(systemName: checker.issues.isEmpty
-                  ? "checkmark.shield.fill"
-                  : "exclamationmark.triangle.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(checker.issues.isEmpty ? .green : .orange)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(checker.issues.isEmpty
-                     ? "No Contradictions Found"
-                     : "\(checker.issues.count) Issue\(checker.issues.count == 1 ? "" : "s") Found")
-                    .font(.title2.bold())
-
-                Text("Checked \(checker.documents.count) document\(checker.documents.count == 1 ? "" : "s")")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-        }
-        .padding(20)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    // MARK: - All Clear
-
-    private var allClearView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "party.popper.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.green)
-
-            Text("All Clear")
-                .font(.title3.weight(.medium))
-
-            Text("No contradictions were detected between your documents.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.vertical, 40)
     }
 
     // MARK: - Issues List

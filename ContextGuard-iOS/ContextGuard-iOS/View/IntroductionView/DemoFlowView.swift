@@ -17,7 +17,7 @@ struct DemoFlowView: View {
     @State private var previewDocument: Document? = nil
     @State private var goingForward: Bool = true
 
-    private var isCompact: Bool { sizeClass == .compact }
+    private var layout: AppLayout { AppLayout.current(for: sizeClass) }
     private var progress: Double {
         Double(step.rawValue) / Double(DemoStep.allCases.count - 1)
     }
@@ -34,7 +34,7 @@ struct DemoFlowView: View {
                 VStack(spacing: 0) {
                     ProgressView(value: progress)
                         .tint(.blue)
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, layout.horizontalPadding)
                         .padding(.top, 8)
 
                     Text("Step \(step.rawValue + 1) of \(DemoStep.allCases.count)")
@@ -43,7 +43,7 @@ struct DemoFlowView: View {
                         .padding(.top, 6)
 
                     ScrollView {
-                        VStack(spacing: 24) {
+                        VStack(spacing: layout.sectionSpacing) {
                             stepContent
                                 .id(step)
                                 .transition(
@@ -56,13 +56,13 @@ struct DemoFlowView: View {
                                 )
                         }
                         // No .animation modifier — all step changes use explicit withAnimation
-                        .padding(.horizontal, isCompact ? 20 : 40)
-                        .padding(.vertical, 24)
+                        .padding(.horizontal, layout.horizontalPadding)
+                        .padding(.vertical, layout.sectionSpacing)
                     }
 
                     Divider()
                     navigationBar
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, layout.horizontalPadding)
                         .padding(.vertical, 16)
                 }
             }
@@ -100,16 +100,10 @@ struct DemoFlowView: View {
             )
 
         case .twoDocsAnalyzing:
-            IntroductionAnalyzingView(docs: [DemoData.tripDoc, DemoData.teacherDoc]) {
-                goingForward = true
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    if let next = step.nextStep { step = next }
-                }
-            }
+            analyzingStep([DemoData.tripDoc, DemoData.teacherDoc])
 
         case .twoDocsResults:
             IntroductionResultsView(
-                issueCount: DemoData.twoDocIssues.count,
                 docCount: 2,
                 description: "The AI found these contradictions between the two school trip documents:",
                 issues: DemoData.twoDocIssues,
@@ -131,16 +125,10 @@ struct DemoFlowView: View {
             )
 
         case .singleDocAnalyzing:
-            IntroductionAnalyzingView(docs: [DemoData.campDoc]) {
-                goingForward = true
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    if let next = step.nextStep { step = next }
-                }
-            }
+            analyzingStep([DemoData.campDoc])
 
         case .singleDocResults:
             IntroductionResultsView(
-                issueCount: DemoData.singleDocIssues.count,
                 docCount: 1,
                 description: "The AI found contradictions **within the same document** — the camp guide contradicts its own rules:",
                 issues: DemoData.singleDocIssues,
@@ -160,16 +148,10 @@ struct DemoFlowView: View {
             )
 
         case .libraryDocAnalyzing:
-            IntroductionAnalyzingView(docs: [DemoData.libraryDoc]) {
-                goingForward = true
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    if let next = step.nextStep { step = next }
-                }
-            }
+            analyzingStep([DemoData.libraryDoc])
 
         case .libraryDocResults:
             IntroductionResultsView(
-                issueCount: 0,
                 docCount: 1,
                 description: "",
                 issues: [],
@@ -181,6 +163,26 @@ struct DemoFlowView: View {
 
         case .tips:
             IntroductionTipsView { dismiss() }
+        }
+    }
+
+    // MARK: - Step Helpers
+
+    /// Simulated analysis: shows the real analyzing screen, then moves on.
+    /// `.task` is cancelled when the step changes or the demo is skipped.
+    private func analyzingStep(_ docs: [Document]) -> some View {
+        AnalyzingView(documents: docs)
+            .task {
+                guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
+                advance()
+            }
+    }
+
+    private func advance() {
+        guard let next = step.nextStep else { return }
+        goingForward = true
+        withAnimation(.easeInOut(duration: 0.3)) {
+            step = next
         }
     }
 
@@ -211,12 +213,7 @@ struct DemoFlowView: View {
                     .foregroundStyle(.secondary)
             } else {
                 Button {
-                    goingForward = true
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        if let next = step.nextStep {
-                            step = next
-                        }
-                    }
+                    advance()
                 } label: {
                     Label("Next", systemImage: "chevron.right")
                         .labelStyle(.titleAndIcon)

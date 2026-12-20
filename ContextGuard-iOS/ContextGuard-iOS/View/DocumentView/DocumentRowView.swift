@@ -7,14 +7,18 @@
 
 import SwiftUI
 
-/// A single document row in the loaded documents list.
+/// A single document row, used in the loaded documents list and in the demo.
 ///
 /// Adapts to size class:
 /// - iPhone (compact): icon + title + char count — same compact style
 /// - iPad (regular): taller row with a mini page thumbnail on the left
 ///   showing real document text, plus a first-line preview
+///
+/// Pass `accentColor` to tint the icon, thumbnail border and title with the
+/// document's color from `DocumentColorRegistry` (matches the issue cards).
 struct DocumentRowView: View {
     let document: Document
+    var accentColor: Color? = nil
     
     @Environment(\.horizontalSizeClass) private var sizeClass
     
@@ -24,14 +28,15 @@ struct DocumentRowView: View {
         HStack(spacing: isCompact ? 12 : 16) {
             if isCompact {
                 Image(systemName: "doc.text.fill")
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(accentColor ?? .blue)
             } else {
-                miniPagePreview
+                PageThumbnail(text: document.content, borderColor: accentColor)
             }
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(document.title)
                     .font(isCompact ? .subheadline.weight(.medium) : .body.weight(.medium))
+                    .foregroundStyle(accentColor ?? .primary)
                 
                 Text("\(document.content.count) characters")
                     .font(.caption)
@@ -56,26 +61,6 @@ struct DocumentRowView: View {
         .padding(isCompact ? 12 : 16)
         .frame(minHeight: isCompact ? 44 : 80)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
-    }
-    
-    /// Mini page thumbnail for iPad — renders real document text at tiny size.
-    private var miniPagePreview: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 4)
-                .fill(.background)
-                .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
-            
-            Text(String(document.content.prefix(100)))
-                .font(.system(size: 4, design: .monospaced))
-                .foregroundStyle(.secondary.opacity(0.5))
-                .padding(4)
-        }
-        .frame(width: 44, height: 56)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-        .overlay(
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(.gray.opacity(0.2), lineWidth: 0.5)
-        )
     }
 }
 

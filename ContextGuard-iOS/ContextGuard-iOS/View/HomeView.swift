@@ -62,7 +62,7 @@ struct HomeView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will remove all \(checker.documents.count) loaded documents.")
+            Text("This will remove ^[\(checker.documents.count) loaded document](inflect: true).")
         }
     }
 

@@ -92,11 +92,7 @@ class ConsistencyChecker {
     func buildChunkedText() -> String {
         var chunks: [String] = []
         for doc in documents {
-            let paragraphs = doc.content
-                .components(separatedBy: "\n")
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-            for (i, paragraph) in paragraphs.enumerated() {
+            for (i, paragraph) in doc.paragraphs.enumerated() {
                 chunks.append("[\(doc.title) §\(i + 1)] \(paragraph)")
             }
         }
@@ -107,11 +103,7 @@ class ConsistencyChecker {
     /// Used in export only — the LLM returns quotes, we resolve locations.
     func locateParagraph(quote: String, inDocument title: String) -> Int {
         guard let doc = documents.first(where: { $0.title == title }) else { return 0 }
-        let paragraphs = doc.content
-            .components(separatedBy: "\n")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-        for (i, paragraph) in paragraphs.enumerated() {
+        for (i, paragraph) in doc.paragraphs.enumerated() {
             if paragraph.localizedCaseInsensitiveContains(quote.prefix(30)) {
                 return i + 1
             }
@@ -223,8 +215,8 @@ class ConsistencyChecker {
 
     func exportAsText() -> String {
         var report = "Context Guard — Consistency Report\n"
-        report += "Checked \(documents.count) document(s)\n"
-        report += "Found \(issues.count) issue(s)\n"
+        report += String(AttributedString(localized: "Checked ^[\(documents.count) document](inflect: true)\n").characters)
+        report += String(AttributedString(localized: "Found ^[\(issues.count) issue](inflect: true)\n").characters)
         report += String(repeating: "=", count: 40) + "\n\n"
 
         for (index, issue) in issues.enumerated() {

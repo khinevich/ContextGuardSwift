@@ -1,5 +1,5 @@
 //
-//  SwiftUIView.swift
+//  AnalyzingView.swift
 //  ContextGuard
 //
 //  Created by Mikhail Khinevich on 27.02.26.
@@ -7,31 +7,34 @@
 
 import SwiftUI
 
+/// Progress screen shown while documents are analyzed.
+/// Used full-screen by `ContentView` and inside the demo's scroll view;
+/// the spacers expand on a full screen and collapse to 40 pt in a scroll view.
 struct AnalyzingView: View {
     let documents: [Document]
-    
+
     var body: some View {
         VStack(spacing: 24) {
-            Spacer()
-            
+            Spacer(minLength: 40)
+
             ProgressView()
                 .controlSize(.large)
-            
-            Text("Analyzing documents...")
+
+            Text("Analyzing ^[\(documents.count) document](inflect: true)…")
                 .font(.title2.weight(.medium))
-            
-            Text("The on-device AI is cross-referencing\nyour documents for contradictions.")
+
+            Text("The on-device AI is cross-referencing your documents for contradictions.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            
+
             VStack(spacing: 8) {
-                ForEach(documents, id: \.id) { doc in
+                ForEach(documents) { doc in
                     HStack(spacing: 8) {
                         Image(systemName: "doc.text.fill")
                             .foregroundStyle(.blue)
                             .font(.caption)
-                        
+
                         Text(doc.title)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -39,10 +42,10 @@ struct AnalyzingView: View {
                 }
             }
             .padding(.top, 16)
-            
-            Spacer()
+
+            Spacer(minLength: 40)
         }
-        .padding(40)
+        .padding(.horizontal, 24)
     }
 }
 
