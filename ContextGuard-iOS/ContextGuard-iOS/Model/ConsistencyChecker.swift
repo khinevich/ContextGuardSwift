@@ -80,12 +80,29 @@ class ConsistencyChecker {
 
     // MARK: - File Import
 
-    func importFiles(from urls: [URL]) {
-        for url in urls.prefix(remainingSlots) {
+    /// Imports files until the document limit is reached. Unreadable files don't use a slot.
+    /// - Returns: user-facing messages for unreadable files and files over the limit.
+    @discardableResult
+    func importFiles(from urls: [URL]) -> [String] {
+        var problems: [String] = []
+        var overLimit = 0
+        for url in urls {
+            guard canAddMore else {
+                overLimit += 1
+                continue
+            }
             if let document = loadDocument(from: url) {
                 addDocument(document)
+            } else if url.pathExtension.lowercased() == "pdf" {
+                problems.append("\(url.lastPathComponent): no selectable text found. For a scanned PDF, use Scan Files instead.")
+            } else {
+                problems.append("\(url.lastPathComponent): the text could not be read.")
             }
         }
+        if overLimit > 0 {
+            problems.append(String(AttributedString(localized: "^[\(overLimit) file](inflect: true) not imported: you can check up to \(Self.maxDocuments) documents at a time because of the on-device AI's token limit.").characters))
+        }
+        return problems
     }
 
     private func loadDocument(from url: URL) -> Document? {
@@ -101,11 +118,20 @@ class ConsistencyChecker {
         if url.pathExtension.lowercased() == "pdf" {
             text = extractTextFromPDF(url: url)
         } else {
-            text = try? String(contentsOf: url, encoding: .utf8)
+            text = Self.readPlainText(from: url)
         }
 
         guard let content = text, !content.isEmpty else { return nil }
         return Document(id: UUID(), title: title, content: content)
+    }
+
+    /// UTF-8 first, then the encoding Foundation detects (e.g. UTF-16 with a BOM),
+    /// then Windows-1252, the usual encoding of older Western-European text files.
+    private static func readPlainText(from url: URL) -> String? {
+        if let text = try? String(contentsOf: url, encoding: .utf8) { return text }
+        var detected: String.Encoding = .utf8
+        if let text = try? String(contentsOf: url, usedEncoding: &detected) { return text }
+        return try? String(contentsOf: url, encoding: .windowsCP1252)
     }
 
     private func extractTextFromPDF(url: URL) -> String? {

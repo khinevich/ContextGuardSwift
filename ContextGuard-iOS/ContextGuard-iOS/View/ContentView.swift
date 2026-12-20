@@ -8,9 +8,9 @@ struct ContentView: View {
     @State private var showScanner = false
     @State private var showDemo = false
 
-    /// Shown when user picks more files than remaining slots
-    @State private var droppedFilesCount = 0
-    @State private var showDroppedAlert = false
+    /// Files that were not imported (over the limit or unreadable), shown in one alert.
+    @State private var importProblems: [String] = []
+    @State private var showImportProblems = false
 
     var body: some View {
         NavigationStack {
@@ -61,20 +61,14 @@ struct ContentView: View {
             allowedContentTypes: [.plainText, .pdf],
             allowsMultipleSelection: checker.remainingSlots > 1
         ) { result in
+            var problems: [String] = []
             switch result {
             case .success(let urls):
-                let slots = checker.remainingSlots
-                let accepted = Array(urls.prefix(slots))
-                checker.importFiles(from: accepted)
-
-                let dropped = urls.count - accepted.count
-                if dropped > 0 {
-                    droppedFilesCount = dropped
-                    showDroppedAlert = true
-                }
-            case .failure:
-                break
+                problems = checker.importFiles(from: urls)
+            case .failure(let error):
+                problems = [error.localizedDescription]
             }
+            reportImportProblems(problems)
         }
         // MARK: - Scanner
         .fullScreenCover(isPresented: $showScanner) {
@@ -97,12 +91,18 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showDemo) {
             DemoFlowView(checker: checker)
         }
-        // MARK: - Dropped Files Alert
-        .alert("File Limit", isPresented: $showDroppedAlert) {
+        // MARK: - Import Problems Alert
+        .alert("Some Files Were Not Imported", isPresented: $showImportProblems) {
             Button("OK") {}
         } message: {
-            Text("^[\(droppedFilesCount) file](inflect: true) could not be imported. Because of the on-device AI's token limit, you can check up to \(ConsistencyChecker.maxDocuments) documents at a time.")
+            Text(importProblems.joined(separator: "\n\n"))
         }
+    }
+
+    private func reportImportProblems(_ problems: [String]) {
+        guard !problems.isEmpty else { return }
+        importProblems = problems
+        showImportProblems = true
     }
 }
 
