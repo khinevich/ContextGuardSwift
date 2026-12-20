@@ -107,13 +107,7 @@ class ConsistencyChecker {
 
     private func extractTextFromPDF(url: URL) -> String? {
         guard let pdf = PDFDocument(url: url) else { return nil }
-        var fullText = ""
-        for index in 0..<pdf.pageCount {
-            if let page = pdf.page(at: index), let pageText = page.string {
-                fullText += pageText + "\n"
-            }
-        }
-        return fullText.isEmpty ? nil : fullText
+        return PDFTextExtractor.text(from: pdf)
     }
 
     // MARK: - Chunking
