@@ -102,6 +102,11 @@ struct IssueCard: View {
                 header
             }
             .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Issue \(index), \(issue.severity.label.capitalized) severity. \(issue.rationale)")
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(isExpanded ? "Hides the quotes and the suggested fix." : "Shows the quotes and the suggested fix.")
 
             if isExpanded {
                 Divider()
@@ -175,6 +180,7 @@ struct IssueCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
                 contradictionBlock(
                     documentTitle: issue.targetDocument,
                     text: issue.targetText,
@@ -192,6 +198,7 @@ struct IssueCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 28)
+                    .accessibilityHidden(true)
                 contradictionBlock(
                     documentTitle: issue.targetDocument,
                     text: issue.targetText,
@@ -213,6 +220,8 @@ struct IssueCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.green.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Suggested fix: \(issue.suggestedFix)")
     }
 
     /// Each contradiction block shows:
@@ -237,7 +246,6 @@ struct IssueCard: View {
                     Text("¶ \(paragraph)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel("Paragraph \(paragraph)")
                 }
             }
 
@@ -249,6 +257,15 @@ struct IssueCard: View {
                 .background(color.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(quoteAccessibilityLabel(documentTitle: documentTitle, text: text))
+    }
+
+    private func quoteAccessibilityLabel(documentTitle: String, text: String) -> String {
+        if let paragraph = paragraphNumber(of: text, in: documentTitle) {
+            return "\(documentTitle), paragraph \(paragraph): \(text)"
+        }
+        return "\(documentTitle): \(text)"
     }
 }
 
@@ -266,6 +283,7 @@ struct ResultSummaryBanner: View {
             Image(systemName: hasIssues ? "exclamationmark.triangle.fill" : "checkmark.shield.fill")
                 .font(.system(size: 36))
                 .foregroundStyle(hasIssues ? .orange : .green)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Group {
@@ -300,6 +318,7 @@ struct AllClearView: View {
             Image(systemName: "party.popper.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(.green)
+                .accessibilityHidden(true)
 
             Text("All Clear")
                 .font(.title3.weight(.medium))

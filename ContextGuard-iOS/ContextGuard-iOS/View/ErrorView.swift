@@ -18,6 +18,7 @@ struct ErrorView: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(.red)
+                .accessibilityHidden(true)
             
             Text("Something went wrong")
                 .font(.title2.weight(.medium))

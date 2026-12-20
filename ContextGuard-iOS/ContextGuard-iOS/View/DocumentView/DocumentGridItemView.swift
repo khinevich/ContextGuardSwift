@@ -31,6 +31,10 @@ struct DocumentGridItemView: View {
                 .foregroundStyle(.secondary)
         }
         .frame(width: 140)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(document.title), \(document.content.count) characters")
+        .accessibilityHint("Shows a preview of the document.")
+        .accessibilityAddTraits(.isButton)
     }
 }
 

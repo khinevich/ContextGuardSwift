@@ -36,6 +36,7 @@ struct AnalyzingView: View {
                         Image(systemName: "doc.text.fill")
                             .foregroundStyle(.blue)
                             .font(.caption)
+                            .accessibilityHidden(true)
 
                         Text(doc.title)
                             .font(.caption)
