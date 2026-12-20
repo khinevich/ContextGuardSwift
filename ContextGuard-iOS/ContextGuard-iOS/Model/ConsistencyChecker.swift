@@ -35,7 +35,28 @@ class ConsistencyChecker {
 
     func addDocument(_ document: Document) {
         guard canAddMore else { return }
-        documents.append(document)
+        documents.append(Document(
+            id: document.id,
+            title: uniqueTitle(for: document.title),
+            content: document.content
+        ))
+    }
+
+    /// Titles identify documents in the prompt tags, the issue cards' colors and
+    /// paragraph lookups, so they must be unique: "Notes.txt" → "Notes 2.txt".
+    private func uniqueTitle(for title: String) -> String {
+        let existing = Set(documents.map(\.title))
+        guard existing.contains(title) else { return title }
+
+        let name = title as NSString
+        let base = name.deletingPathExtension
+        let ext = name.pathExtension
+        var number = 2
+        while true {
+            let candidate = ext.isEmpty ? "\(base) \(number)" : "\(base) \(number).\(ext)"
+            if !existing.contains(candidate) { return candidate }
+            number += 1
+        }
     }
 
     func removeDocument(id: UUID) {
