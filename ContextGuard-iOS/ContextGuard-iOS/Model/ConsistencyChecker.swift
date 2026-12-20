@@ -200,49 +200,65 @@ class ConsistencyChecker {
             return
         }
 
-        let session = LanguageModelSession(instructions: """
-            You find factual contradictions in text chunks. Each chunk is tagged \
-            [filename §N] where N is the paragraph number.
+        let prompt = buildChunkedText()
+        if let overflow = await tokenOverflow(of: prompt, for: model) {
+            state = .failed(AnalysisErrorMessage.tooLong(byTokens: overflow))
+            return
+        }
 
-            A contradiction: the SAME entity with CONFLICTING facts across chunks.
-
-            Flag: different destinations, dates, prices, rules, or facts about the same thing.
-
-            Do NOT flag:
-            - Different wording saying the same thing
-            - One document having more detail than another
-            - Opinions or subjective descriptions
-            - Information present in one document but absent in another
-
-            sourceDocument/targetDocument: use ONLY the filename (e.g. "File.txt").
-            sourceText/targetText: quote the key conflicting phrase, under 15 words, verbatim.
-            If no contradictions exist, return an empty array.
-            """)
+        let session = LanguageModelSession(instructions: Self.instructions)
 
         do {
             let response = try await session.respond(
-                to: buildChunkedText(),
+                to: prompt,
                 generating: [ConsistencyIssue].self
             )
             guard !Task.isCancelled else { return }
             complete(with: response.content)
         } catch is CancellationError {
             return   // cancelCheck() has already reset the state
-        } catch let error as LanguageModelSession.GenerationError {
-            guard !Task.isCancelled else { return }
-            switch error {
-            case .exceededContextWindowSize:
-                state = .failed("Documents are too long. Try shorter documents or fewer files.")
-            case .guardrailViolation:
-                state = .failed("Content triggered a safety filter. Try different documents.")
-            default:
-                state = .failed("Analysis failed: \(error.localizedDescription)")
-            }
         } catch {
             guard !Task.isCancelled else { return }
-            state = .failed("Unexpected error: \(error.localizedDescription)")
+            state = .failed(AnalysisErrorMessage.message(for: error))
         }
     }
+
+    /// Tokens kept free for the model's answer: a few issues of roughly 100 tokens each.
+    static let responseTokenReserve = 800
+
+    /// How many tokens the request is over the model's context size, or `nil` if it fits
+    /// (or if counting fails, in which case the model itself decides).
+    private func tokenOverflow(of prompt: String, for model: SystemLanguageModel) async -> Int? {
+        do {
+            let instructionTokens = try await model.tokenCount(for: Instructions(Self.instructions))
+            let promptTokens = try await model.tokenCount(for: prompt)
+            let schemaTokens = try await model.tokenCount(for: [ConsistencyIssue].generationSchema)
+            let needed = instructionTokens + promptTokens + schemaTokens + Self.responseTokenReserve
+            let overflow = needed - model.contextSize
+            return overflow > 0 ? overflow : nil
+        } catch {
+            return nil
+        }
+    }
+
+    static let instructions = """
+        You find factual contradictions in text chunks. Each chunk is tagged \
+        [filename §N] where N is the paragraph number.
+
+        A contradiction: the SAME entity with CONFLICTING facts across chunks.
+
+        Flag: different destinations, dates, prices, rules, or facts about the same thing.
+
+        Do NOT flag:
+        - Different wording saying the same thing
+        - One document having more detail than another
+        - Opinions or subjective descriptions
+        - Information present in one document but absent in another
+
+        sourceDocument/targetDocument: use ONLY the filename (e.g. "File.txt").
+        sourceText/targetText: quote the key conflicting phrase, under 15 words, verbatim.
+        If no contradictions exist, return an empty array.
+        """
 
     private func complete(with foundIssues: [ConsistencyIssue]) {
         issues = foundIssues

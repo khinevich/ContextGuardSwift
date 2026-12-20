@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FoundationModels
 
 struct HomeView: View {
     var checker: ConsistencyChecker
@@ -194,6 +195,10 @@ struct HomeView: View {
 
     // MARK: - Token Limit Disclaimer
 
+    /// The model's real context size: 4,096 on iOS 26, reported by the system on iOS 27.
+    private var contextTokens: Int { SystemLanguageModel.default.contextSize }
+    private var contextWords: Int { contextTokens * 3 / 4 / 100 * 100 }
+
     private var tokenLimitDisclaimer: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "info.circle.fill")
@@ -201,7 +206,7 @@ struct HomeView: View {
                 .foregroundStyle(.blue)
                 .padding(.top, 1)
 
-            Text("The on-device AI has a **4,096-token context window** (~3,000 words). To deliver the most accurate results, document imports are limited to **\(ConsistencyChecker.maxDocuments) files** of 1–3 pages each. Larger documents may not be fully analyzed.")
+            Text("The on-device AI reads about **\(contextTokens.formatted()) tokens** (~\(contextWords.formatted()) words) at once, including its instructions and answer. Imports are limited to **\(ConsistencyChecker.maxDocuments) files** of 1–3 pages each. If the text is too long, the check stops and tells you how much to remove.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
