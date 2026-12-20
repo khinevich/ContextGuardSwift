@@ -8,10 +8,9 @@
 import SwiftUI
 
 import VisionKit
-import Vision
 
 struct DocumentScannerView: UIViewControllerRepresentable {
-    var onScan: (String) -> Void
+    var onScan: ([CGImage]) -> Void
     var onCancel: () -> Void
     
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
@@ -28,41 +27,18 @@ struct DocumentScannerView: UIViewControllerRepresentable {
     
     @MainActor
     class Coordinator: NSObject, @MainActor VNDocumentCameraViewControllerDelegate {
-        let onScan: (String) -> Void
+        let onScan: ([CGImage]) -> Void
         let onCancel: () -> Void
         
-        init(onScan: @escaping (String) -> Void, onCancel: @escaping () -> Void) {
+        init(onScan: @escaping ([CGImage]) -> Void, onCancel: @escaping () -> Void) {
             self.onScan = onScan
             self.onCancel = onCancel
         }
         
+        /// Hands the page images back; OCR happens in `TextRecognizer`, off the main actor.
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            
-            var fullText = ""
-            
-            for pageIndex in 0..<scan.pageCount {
-                let image = scan.imageOfPage(at: pageIndex)
-                
-                guard let cgImage = image.cgImage else { continue }
-                
-                let request = VNRecognizeTextRequest()
-                request.recognitionLevel = .accurate
-                
-                let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-                try? handler.perform([request])
-                
-                if let observations = request.results {
-                    for observation in observations {
-                        if let text = observation.topCandidates(1).first?.string {
-                            fullText += text + "\n"
-                        }
-                    }
-                }
-                
-                fullText += "\n"
-            }
-            
-            onScan(fullText)
+            let pages = (0..<scan.pageCount).compactMap { scan.imageOfPage(at: $0).cgImage }
+            onScan(pages)
         }
         
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {

@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var checker = ConsistencyChecker()
     @State private var showFileImporter = false
     @State private var showScanner = false
+    @State private var isReadingScan = false
     @State private var showDemo = false
 
     /// Files that were not imported (over the limit or unreadable), shown in one alert.
@@ -73,14 +74,9 @@ struct ContentView: View {
         // MARK: - Scanner
         .fullScreenCover(isPresented: $showScanner) {
             DocumentScannerView(
-                onScan: { scannedText in
-                    let doc = Document(
-                        id: UUID(),
-                        title: "Scanned Document",
-                        content: scannedText
-                    )
-                    checker.addDocument(doc)
+                onScan: { pages in
                     showScanner = false
+                    readScannedText(from: pages)
                 },
                 onCancel: {
                     showScanner = false
@@ -91,11 +87,31 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showDemo) {
             DemoFlowView(checker: checker)
         }
+        .overlay {
+            if isReadingScan {
+                ProgressView("Reading scanned text…")
+                    .padding(24)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
         // MARK: - Import Problems Alert
         .alert("Some Files Were Not Imported", isPresented: $showImportProblems) {
             Button("OK") {}
         } message: {
             Text(importProblems.joined(separator: "\n\n"))
+        }
+    }
+
+    private func readScannedText(from pages: [CGImage]) {
+        isReadingScan = true
+        Task {
+            let text = await TextRecognizer.text(in: pages)
+            isReadingScan = false
+            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                reportImportProblems(["Scanned document: no text was recognized. Try again with the page flat and well lit."])
+            } else {
+                checker.addDocument(Document(id: UUID(), title: "Scanned Document", content: text))
+            }
         }
     }
 
