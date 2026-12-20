@@ -25,7 +25,9 @@ struct ContentView: View {
                         showDemo: $showDemo
                     )
                 case .analyzing:
-                    AnalyzingView(documents: checker.documents)
+                    AnalyzingView(documents: checker.documents) {
+                        withAnimation { checker.cancelCheck() }
+                    }
                 case .completed:
                     ResultsView(checker: checker)
                 case .failed(let message):

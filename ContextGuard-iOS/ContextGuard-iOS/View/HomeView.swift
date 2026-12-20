@@ -255,7 +255,7 @@ struct HomeView: View {
 
     private var runCheckButton: some View {
         Button {
-            Task { await checker.runCheck() }
+            checker.startCheck()
         } label: {
             Label("Check for Contradictions", systemImage: "sparkle.magnifyingglass")
                 .font(.headline)

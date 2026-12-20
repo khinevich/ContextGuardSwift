@@ -26,6 +26,8 @@ class ConsistencyChecker {
     /// Text report of the last completed check, written once when the check finishes.
     private(set) var reportURL: URL?
 
+    private var checkTask: Task<Void, Never>?
+
     var canAddMore: Bool { remainingSlots > 0 }
     var remainingSlots: Int { Self.maxDocuments - documents.count }
 
@@ -166,12 +168,24 @@ class ConsistencyChecker {
 
     // MARK: - Run Check
 
-    func runCheck() async {
-        guard !documents.isEmpty else { return }
+    /// Starts a check. Ignored while one is already running, so a double tap starts only one.
+    func startCheck() {
+        guard !documents.isEmpty, state != .analyzing else { return }
         state = .analyzing
         issues.removeAll()
+        reportURL = nil
 
-        await runCheckWithFoundationModels()
+        checkTask = Task {
+            await runCheckWithFoundationModels()
+            checkTask = nil
+        }
+    }
+
+    /// Stops a running check and returns to the loaded documents.
+    func cancelCheck() {
+        checkTask?.cancel()
+        checkTask = nil
+        returnToDocuments()
     }
 
     private func runCheckWithFoundationModels() async {
@@ -217,8 +231,12 @@ class ConsistencyChecker {
                 to: buildChunkedText(),
                 generating: [ConsistencyIssue].self
             )
+            guard !Task.isCancelled else { return }
             complete(with: response.content)
+        } catch is CancellationError {
+            return   // cancelCheck() has already reset the state
         } catch let error as LanguageModelSession.GenerationError {
+            guard !Task.isCancelled else { return }
             switch error {
             case .exceededContextWindowSize:
                 state = .failed("Documents are too long. Try shorter documents or fewer files.")
@@ -228,9 +246,11 @@ class ConsistencyChecker {
                 state = .failed("Analysis failed: \(error.localizedDescription)")
             }
         } catch {
+            guard !Task.isCancelled else { return }
             state = .failed("Unexpected error: \(error.localizedDescription)")
         }
     }
+
     private func complete(with foundIssues: [ConsistencyIssue]) {
         issues = foundIssues
         reportURL = writeReportFile()

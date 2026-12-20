@@ -12,6 +12,8 @@ import SwiftUI
 /// the spacers expand on a full screen and collapse to 40 pt in a scroll view.
 struct AnalyzingView: View {
     let documents: [Document]
+    /// Shows a Cancel button when set (the demo's simulated analysis has none).
+    var onCancel: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 24) {
@@ -42,6 +44,12 @@ struct AnalyzingView: View {
                 }
             }
             .padding(.top, 16)
+
+            if let onCancel {
+                Button("Cancel", role: .cancel, action: onCancel)
+                    .buttonStyle(.bordered)
+                    .padding(.top, 8)
+            }
 
             Spacer(minLength: 40)
         }
