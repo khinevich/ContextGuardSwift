@@ -23,3 +23,13 @@ extension Document {
             .filter { !$0.isEmpty }
     }
 }
+
+extension Document {
+    /// 1-based number of the paragraph that contains `quote` (matched on its first
+    /// 30 characters, ignoring case), or `nil` if the model's quote isn't found verbatim.
+    func paragraphNumber(containing quote: String) -> Int? {
+        let needle = quote.prefix(30)
+        guard !needle.isEmpty else { return nil }
+        return paragraphs.firstIndex { $0.localizedCaseInsensitiveContains(needle) }.map { $0 + 1 }
+    }
+}

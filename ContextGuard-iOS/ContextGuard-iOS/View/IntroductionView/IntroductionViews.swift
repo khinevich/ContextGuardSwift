@@ -132,17 +132,16 @@ struct IntroductionDocumentStepView: View {
 // MARK: - Results Step
 
 struct IntroductionResultsView: View {
-    let docCount: Int
+    let documents: [Document]
     let description: String
     let issues: [ConsistencyIssue]
-    let allTitles: [String]
     let footerIcon: String?
     let footerColor: Color?
     let footerContent: String?
 
     var body: some View {
         VStack(spacing: 20) {
-            ResultSummaryBanner(issueCount: issues.count, documentCount: docCount)
+            ResultSummaryBanner(issueCount: issues.count, documentCount: documents.count)
 
             if !description.isEmpty {
                 Text(.init(description))
@@ -163,7 +162,7 @@ struct IntroductionResultsView: View {
                 AllClearView(message: "No contradictions were detected. The library guide is internally consistent — all its facts align.")
             } else {
                 ForEach(Array(issues.enumerated()), id: \.offset) { index, issue in
-                    IssueCard(issue: issue, index: index + 1, allDocumentTitles: allTitles)
+                    IssueCard(issue: issue, index: index + 1, documents: documents)
                 }
             }
         }

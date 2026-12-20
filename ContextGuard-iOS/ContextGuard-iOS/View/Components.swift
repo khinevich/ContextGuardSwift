@@ -65,7 +65,8 @@ struct ActionCard: View {
 struct IssueCard: View {
     let issue: ConsistencyIssue
     let index: Int
-    let allDocumentTitles: [String]
+    /// The checked documents: used for colors and to find each quote's paragraph.
+    let documents: [Document]
 
     @State private var isExpanded = true
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -83,10 +84,10 @@ struct IssueCard: View {
 
     // Document colors — neutral palette, consistent per filename
     private var sourceColor: Color {
-        DocumentColorRegistry.color(for: issue.sourceDocument, among: allDocumentTitles)
+        DocumentColorRegistry.color(for: issue.sourceDocument, among: documents.map(\.title))
     }
     private var targetColor: Color {
-        DocumentColorRegistry.color(for: issue.targetDocument, among: allDocumentTitles)
+        DocumentColorRegistry.color(for: issue.targetDocument, among: documents.map(\.title))
     }
 
     // MARK: Body
@@ -217,15 +218,28 @@ struct IssueCard: View {
     /// Each contradiction block shows:
     /// 1. **Filename** — big title, colored (the primary identifier)
     /// 2. **Quoted text** — the contradicting passage
+    private func paragraphNumber(of quote: String, in title: String) -> Int? {
+        documents.first { $0.title == title }?.paragraphNumber(containing: quote)
+    }
+
     private func contradictionBlock(
         documentTitle: String,
         text: String,
         color: Color
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(documentTitle)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(color)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(documentTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(color)
+
+                if let paragraph = paragraphNumber(of: text, in: documentTitle) {
+                    Text("¶ \(paragraph)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Paragraph \(paragraph)")
+                }
+            }
 
             Text("\"\(text)\"")
                 .font(.callout)
@@ -385,7 +399,10 @@ private struct PageFold: Shape {
             suggestedFix: "Verify the correct habitat. Emperor penguins are native to Antarctica, not the Arctic."
         ),
         index: 1,
-        allDocumentTitles: ["DocA_Penguins.txt", "DocB_Penguins.txt"]
+        documents: [
+            Document(id: UUID(), title: "DocA_Penguins.txt", content: "Emperor penguins are tall.\nThey are native to Antarctica."),
+            Document(id: UUID(), title: "DocB_Penguins.txt", content: "Emperor penguins are commonly found in the Arctic region.")
+        ]
     )
     .padding(40)
 }
@@ -402,7 +419,7 @@ private struct PageFold: Shape {
             suggestedFix: "Clarify the actual deadline."
         ),
         index: 2,
-        allDocumentTitles: ["Meeting_Notes.txt"]
+        documents: [Document(id: UUID(), title: "Meeting_Notes.txt", content: "The project deadline is March 15th.\nFinal submission is due by April 1st.")]
     )
     .padding(40)
 }

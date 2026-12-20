@@ -102,10 +102,9 @@ struct DemoFlowView: View {
 
         case .twoDocsResults:
             IntroductionResultsView(
-                docCount: 2,
+                documents: [DemoData.tripDoc, DemoData.teacherDoc],
                 description: "The AI found these contradictions between the two school trip documents:",
                 issues: DemoData.twoDocIssues,
-                allTitles: [DemoData.tripDoc.title, DemoData.teacherDoc.title],
                 footerIcon: "lightbulb.fill",
                 footerColor: .orange,
                 footerContent: "Each issue shows **which documents** conflict, **what text** contradicts, and a **suggested fix**. Colors are consistent per document."
@@ -127,10 +126,9 @@ struct DemoFlowView: View {
 
         case .singleDocResults:
             IntroductionResultsView(
-                docCount: 1,
+                documents: [DemoData.campDoc],
                 description: "The AI found contradictions **within the same document** — the camp guide contradicts its own rules:",
                 issues: DemoData.singleDocIssues,
-                allTitles: [DemoData.campDoc.title],
                 footerIcon: nil, footerColor: nil, footerContent: nil
             )
 
@@ -150,10 +148,9 @@ struct DemoFlowView: View {
 
         case .libraryDocResults:
             IntroductionResultsView(
-                docCount: 1,
+                documents: [DemoData.libraryDoc],
                 description: "",
                 issues: [],
-                allTitles: [DemoData.libraryDoc.title],
                 footerIcon: "info.circle.fill",
                 footerColor: .blue,
                 footerContent: "When no contradictions are found, Context Guard confirms your document is consistent. This is the result you want to see for your own documents."

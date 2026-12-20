@@ -38,10 +38,9 @@ struct ResultsView: View {
     // MARK: - Issues List
 
     private var issuesList: some View {
-        let allTitles = checker.documents.map { $0.title }
         return VStack(spacing: 16) {
             ForEach(Array(checker.issues.enumerated()), id: \.offset) { index, issue in
-                IssueCard(issue: issue, index: index + 1, allDocumentTitles: allTitles)
+                IssueCard(issue: issue, index: index + 1, documents: checker.documents)
             }
         }
     }

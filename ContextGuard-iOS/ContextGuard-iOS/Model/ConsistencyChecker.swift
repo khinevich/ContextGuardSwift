@@ -156,13 +156,7 @@ class ConsistencyChecker {
     /// Locates which paragraph a quoted text belongs to in a document.
     /// Used in export only — the LLM returns quotes, we resolve locations.
     func locateParagraph(quote: String, inDocument title: String) -> Int {
-        guard let doc = documents.first(where: { $0.title == title }) else { return 0 }
-        for (i, paragraph) in doc.paragraphs.enumerated() {
-            if paragraph.localizedCaseInsensitiveContains(quote.prefix(30)) {
-                return i + 1
-            }
-        }
-        return 0
+        documents.first { $0.title == title }?.paragraphNumber(containing: quote) ?? 0
     }
 
     // MARK: - Run Check
