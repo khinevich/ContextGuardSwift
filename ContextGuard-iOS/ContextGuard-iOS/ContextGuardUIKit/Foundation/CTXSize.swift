@@ -1,0 +1,34 @@
+import CoreGraphics
+
+enum CTXSize {
+    /// 44: smallest tap target.
+    static let tap: CGFloat = 44
+    /// 30: label of an inline button. The system style adds 7 above and below, which makes 44.
+    static let inlineButtonLabel: CGFloat = 30
+    /// 14: space above and below the label of a large button.
+    static let largeButtonPadding: CGFloat = 14
+    /// 32: square behind a symbol.
+    static let iconTile: CGFloat = 32
+    /// 28: column of the symbol in an `InfoCard`.
+    static let infoSymbolColumn: CGFloat = 28
+    /// 28: space above and below the content of an `ActionCard`.
+    static let actionCardPadding: CGFloat = 28
+    /// 32: symbol of an `ActionCard`.
+    static let actionSymbol: CGFloat = 32
+    /// 36: symbol of a `ResultBanner`.
+    static let bannerSymbol: CGFloat = 36
+    /// 40: symbol of the Home header on iPhone.
+    static let heroSymbolCompact: CGFloat = 40
+    /// 48: symbol of a `StatusMessage`.
+    static let statusSymbol: CGFloat = 48
+    /// 56: symbol of the Home header on iPad and of demo steps.
+    static let heroSymbol: CGFloat = 56
+    /// 80: smallest document row on iPad.
+    static let documentRowRegular: CGFloat = 80
+    /// 140: document in the iPad grid.
+    static let gridItem: CGFloat = 140
+    static let pageSmall = CGSize(width: 44, height: 56)
+    static let pageLarge = CGSize(width: 120, height: 160)
+    /// 16: folded corner of a large page.
+    static let pageFold: CGFloat = 16
+}
