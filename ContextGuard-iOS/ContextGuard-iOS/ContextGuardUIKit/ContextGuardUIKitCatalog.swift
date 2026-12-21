@@ -186,6 +186,9 @@ private struct CardsPage: View {
             Sample(caption: "IssueCard · iPad layout") {
                 ToggledIssueCard(model: .previewHigh).environment(\.horizontalSizeClass, .regular)
             }
+            Sample(caption: "IssueCard · very large text") {
+                ToggledIssueCard(model: .previewHigh).dynamicTypeSize(.accessibility3)
+            }
         }
     }
 }

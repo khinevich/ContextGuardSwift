@@ -6,6 +6,7 @@ struct IssueCard: View {
     var onToggle: () -> Void = {}
 
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -31,37 +32,61 @@ struct IssueCard: View {
         )
     }
 
+    /// With very large text, the texts move below the icon and get the full width.
     private var header: some View {
-        HStack(spacing: CTXSpacing.s3) {
-            IconTile(model: .init(symbol: CTXSymbol.issue, tint: model.severity.level.tint, style: .solid))
-
-            VStack(alignment: .leading, spacing: CTXSpacing.s0) {
-                Text(model.title)
-                    .font(CTXFont.subheadlineMedium)
-                    .foregroundStyle(CTXColor.textPrimary)
-                Text(model.rationale)
-                    .font(CTXFont.caption)
-                    .foregroundStyle(CTXColor.textSecondary)
-                    .lineLimit(model.isExpanded ? nil : 1)
-                    .multilineTextAlignment(.leading)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: CTXSpacing.s3) {
+                    HStack(spacing: CTXSpacing.s3) {
+                        icon
+                        SeverityBadge(model: model.severity)
+                        Spacer(minLength: 0)
+                        chevron
+                    }
+                    texts
+                }
+            } else {
+                HStack(spacing: CTXSpacing.s3) {
+                    icon
+                    texts
+                    SeverityBadge(model: model.severity)
+                    chevron
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            SeverityBadge(model: model.severity)
-
-            Image(systemName: CTXSymbol.next)
-                .font(CTXFont.caption)
-                .foregroundStyle(CTXColor.textTertiary)
-                .rotationEffect(.degrees(model.isExpanded ? 90 : 0))
         }
         .padding(CTXSpacing.s4)
         .contentShape(Rectangle())
     }
 
-    /// Below each other on iPhone, side by side on iPad.
+    private var icon: some View {
+        IconTile(model: .init(symbol: CTXSymbol.issue, tint: model.severity.level.tint, style: .solid))
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: CTXSpacing.s0) {
+            Text(model.title)
+                .font(CTXFont.subheadlineMedium)
+                .foregroundStyle(CTXColor.textPrimary)
+            Text(model.rationale)
+                .font(CTXFont.caption)
+                .foregroundStyle(CTXColor.textSecondary)
+                .lineLimit(model.isExpanded ? nil : 1)
+                .multilineTextAlignment(.leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var chevron: some View {
+        Image(systemName: CTXSymbol.next)
+            .font(CTXFont.caption)
+            .foregroundStyle(CTXColor.textTertiary)
+            .rotationEffect(.degrees(model.isExpanded ? 90 : 0))
+    }
+
+    /// Below each other on iPhone and with very large text, otherwise side by side.
     @ViewBuilder
     private var quotes: some View {
-        if sizeClass == .compact {
+        if sizeClass == .compact || typeSize.isAccessibilitySize {
             VStack(spacing: CTXSpacing.s3) {
                 PassageBlock(model: model.source)
                 versus(CTXSymbol.versusVertical)
