@@ -19,7 +19,7 @@ struct SecondaryButton: View {
             }
         }
         .buttonStyle(.bordered)
-        .tint(model.style == .highlighted ? CTXTint.orange.color : CTXColor.accent)
+        .tint(model.style == .highlighted ? CTXTint.orange.color : nil) // nil = gray fill, accent text
     }
 
     @ViewBuilder

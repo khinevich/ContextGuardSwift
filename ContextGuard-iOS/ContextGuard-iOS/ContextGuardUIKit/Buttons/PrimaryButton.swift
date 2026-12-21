@@ -15,6 +15,8 @@ struct PrimaryButton: View {
                     .padding(.vertical, CTXSize.largeButtonPadding)
             case .inline:
                 label
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5) // very large text: shrink instead of breaking "Next"
                     .frame(minHeight: CTXSize.inlineButtonLabel)
             }
         }
