@@ -93,9 +93,10 @@ struct IssueCard: View {
                 PassageBlock(model: model.target)
             }
         } else {
-            HStack(spacing: CTXSpacing.s3) {
+            HStack(alignment: .top, spacing: CTXSpacing.s3) {
                 PassageBlock(model: model.source)
                 versus(CTXSymbol.versusHorizontal)
+                    .padding(.top, CTXSpacing.s7) // next to the first line of the quotes
                 PassageBlock(model: model.target)
             }
         }
