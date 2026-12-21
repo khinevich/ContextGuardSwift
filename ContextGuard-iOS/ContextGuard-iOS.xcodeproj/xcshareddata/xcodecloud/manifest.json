@@ -1,0 +1,9 @@
+{
+  "id" : "b3824447-b6ff-4629-a6d1-dc130c21cb1f",
+  "targets" : [
+    {
+      "id" : "a83245aa-0e0c-4944-b95e-48497f6abea5",
+      "name" : "ContextGuard-iOS"
+    }
+  ]
+}
