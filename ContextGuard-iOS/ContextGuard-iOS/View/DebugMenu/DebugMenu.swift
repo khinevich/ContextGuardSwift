@@ -21,6 +21,7 @@ struct DebugMenuView: View {
         NavigationStack {
             List {
                 NavigationLink("ContextGuardUIKit") { ContextGuardUIKitCatalog() }
+                NavigationLink("Test Bench") { TestBenchView() }
             }
             .navigationTitle("Debug")
             .navigationBarTitleDisplayMode(.inline)
