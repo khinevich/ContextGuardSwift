@@ -24,21 +24,21 @@ struct DemoFlowView: View {
         NavigationStack {
             ZStack {
                 LinearGradient(
-                    colors: [Color(.systemBackground), Color.blue.opacity(0.03)],
+                    colors: [Color(.systemBackground), CTXColor.accent.opacity(CTXOpacity.surface / 2)],
                     startPoint: .top, endPoint: .bottom
                 )
                 .ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     ProgressView(value: progress)
-                        .tint(.blue)
+                        .tint(CTXColor.accent)
                         .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.top, 8)
+                        .padding(.top, CTXSpacing.s2)
 
                     Text("Step \(step.rawValue + 1) of \(DemoStep.allCases.count)")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .padding(.top, 6)
+                        .font(CTXFont.caption2)
+                        .foregroundStyle(CTXColor.textTertiary)
+                        .padding(.top, CTXSpacing.s2)
 
                     ScrollView {
                         VStack(spacing: layout.sectionSpacing) {
@@ -61,7 +61,7 @@ struct DemoFlowView: View {
                     Divider()
                     navigationBar
                         .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, CTXSpacing.s4)
                 }
             }
             .navigationTitle(step.title)
@@ -69,12 +69,12 @@ struct DemoFlowView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Skip") { dismiss() }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CTXColor.textSecondary)
                 }
             }
         }
         .sheet(item: $previewDocument) { doc in
-            DocumentPreviewSheet(document: doc)
+            DocumentSheet(model: .init(document: doc)) { previewDocument = nil }
         }
     }
 
@@ -89,8 +89,8 @@ struct DemoFlowView: View {
         case .twoDocs:
             IntroductionDocumentStepView(
                 title: "Two contradictory documents",
-                icon: "doc.on.doc.fill",
-                iconColor: .blue,
+                symbol: CTXSymbol.documentsFilled,
+                tint: .blue,
                 description: "Imagine a school sends these two communications about a field trip. Can you spot the contradictions?",
                 docs: [DemoData.tripDoc, DemoData.teacherDoc],
                 nextHint: "Tap **Next** to run the AI check.",
@@ -105,16 +105,18 @@ struct DemoFlowView: View {
                 documents: [DemoData.tripDoc, DemoData.teacherDoc],
                 description: "The AI found these contradictions between the two school trip documents:",
                 issues: DemoData.twoDocIssues,
-                footerIcon: "lightbulb.fill",
-                footerColor: .orange,
-                footerContent: "Each issue shows **which documents** conflict, **what text** contradicts, and a **suggested fix**. Colors are consistent per document."
+                explanation: .init(
+                    symbol: CTXSymbol.suggestion,
+                    tint: .orange,
+                    paragraphs: [.body("Each issue shows **which documents** conflict, **what text** contradicts, and a **suggested fix**. Colors are consistent per document.")]
+                )
             )
 
         case .singleDoc:
             IntroductionDocumentStepView(
                 title: "Contradictions within one document",
-                icon: "doc.text.fill",
-                iconColor: .purple,
+                symbol: CTXSymbol.document,
+                tint: .purple,
                 description: "Context Guard also catches contradictions **inside a single document**. This camp guide has several rules that contradict each other:",
                 docs: [DemoData.campDoc],
                 nextHint: "Tap **Next** to find the internal contradictions.",
@@ -128,15 +130,14 @@ struct DemoFlowView: View {
             IntroductionResultsView(
                 documents: [DemoData.campDoc],
                 description: "The AI found contradictions **within the same document** — the camp guide contradicts its own rules:",
-                issues: DemoData.singleDocIssues,
-                footerIcon: nil, footerColor: nil, footerContent: nil
+                issues: DemoData.singleDocIssues
             )
 
         case .libraryDoc:
             IntroductionDocumentStepView(
                 title: "A well-written document",
-                icon: "checkmark.seal.fill",
-                iconColor: .green,
+                symbol: CTXSymbol.verified,
+                tint: .green,
                 description: "Not every document has contradictions. Here's a well-written library guide — let's see if the AI finds any issues:",
                 docs: [DemoData.libraryDoc],
                 nextHint: "Tap **Next** to run the check.",
@@ -149,11 +150,12 @@ struct DemoFlowView: View {
         case .libraryDocResults:
             IntroductionResultsView(
                 documents: [DemoData.libraryDoc],
-                description: "",
                 issues: [],
-                footerIcon: "info.circle.fill",
-                footerColor: .blue,
-                footerContent: "When no contradictions are found, Context Guard confirms your document is consistent. This is the result you want to see for your own documents."
+                explanation: .init(
+                    symbol: CTXSymbol.info,
+                    tint: .blue,
+                    paragraphs: [.body("When no contradictions are found, Context Guard confirms your document is consistent. This is the result you want to see for your own documents.")]
+                )
             )
 
         case .tips:
@@ -166,7 +168,7 @@ struct DemoFlowView: View {
     /// Simulated analysis: shows the real analyzing screen, then moves on.
     /// `.task` is cancelled when the step changes or the demo is skipped.
     private func analyzingStep(_ docs: [Document]) -> some View {
-        AnalyzingView(documents: docs)
+        AnalysisProgress(model: .init(documents: docs, canCancel: false))
             .task {
                 guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
                 advance()
@@ -193,9 +195,11 @@ struct DemoFlowView: View {
                         step = prev
                     }
                 } label: {
-                    Label("Back", systemImage: "chevron.left")
+                    Label("Back", systemImage: CTXSymbol.back)
+                        .frame(minHeight: CTXSize.tap)
+                        .contentShape(Rectangle())
                 }
-                .tint(.secondary)
+                .tint(CTXColor.textSecondary)
             }
 
             Spacer()
@@ -204,17 +208,10 @@ struct DemoFlowView: View {
                 // "Get Started" button is in the content
             } else if step.isAnalyzing {
                 Text("Please wait...")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(CTXFont.subheadline)
+                    .foregroundStyle(CTXColor.textSecondary)
             } else {
-                Button {
-                    advance()
-                } label: {
-                    Label("Next", systemImage: "chevron.right")
-                        .labelStyle(.titleAndIcon)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.blue)
+                PrimaryButton(model: .init(title: "Next", symbol: CTXSymbol.next, size: .inline), action: advance)
             }
         }
     }

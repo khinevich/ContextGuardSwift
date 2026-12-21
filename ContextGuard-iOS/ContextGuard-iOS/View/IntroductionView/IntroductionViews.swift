@@ -10,76 +10,62 @@ import SwiftUI
 // MARK: - Welcome Step
 
 struct IntroductionWelcomeView: View {
+    private static let paperURL = URL(string: "https://www.sciencedirect.com/science/article/pii/S2666920X25001778")!
+
+    @Environment(\.openURL) private var openURL
+
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.system(size: 64))
-                .foregroundStyle(.blue)
-                .padding(.top, 20)
+        VStack(spacing: CTXSpacing.s5) {
+            HeroHeader(model: .init(symbol: CTXSymbol.app, tint: .blue, title: "What is Context Guard?"))
+                .padding(.top, CTXSpacing.s5)
 
-            Text("What is Context Guard?")
-                .font(.title2.bold())
+            InfoCard(model: .init(
+                symbol: CTXSymbol.question,
+                tint: .indigo,
+                title: "What is an inconsistency?",
+                paragraphs: [
+                    .body("An inconsistency is an unintentional contradiction where the **same entity or concept is described with conflicting facts** — across multiple documents or within a single one. For example, one letter says the school trip goes to a Science Museum, while another says it goes to a Water Park."),
+                    .detail("Research shows that contradictions create **Extraneous Cognitive Load** (Mayer's Coherence Principle) — readers waste mental energy reconciling conflicting information instead of focusing on actual content."),
+                ],
+                linkTitle: "Based on: Dietrich et al., Koli Calling 2025"
+            )) { openURL(Self.paperURL) }
 
-            // --- What is an inconsistency? ---
-            InfoCard(icon: "questionmark.circle.fill", color: .indigo) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("**What is an inconsistency?**")
-                        .font(.subheadline.weight(.semibold))
+            InfoCard(model: .init(
+                symbol: CTXSymbol.intelligence,
+                tint: .purple,
+                paragraphs: [
+                    .body("Context Guard uses **on-device AI** to find factual contradictions in your documents — completely offline, fully private."),
+                    .detail("**Requirement:** Enable Apple Intelligence in your iPhone or iPad Settings (Settings → Apple Intelligence & Siri) to use the AI check."),
+                ]
+            ))
 
-                    Text("An inconsistency is an unintentional contradiction where the **same entity or concept is described with conflicting facts** — across multiple documents or within a single one. For example, one letter says the school trip goes to a Science Museum, while another says it goes to a Water Park.")
+            InfoCard(model: .init(
+                symbol: CTXSymbol.documents,
+                tint: .blue,
+                paragraphs: [.body("It works across **multiple documents** (e.g. a permission slip vs. a teacher's note) and **within a single document** (e.g. a guide that contradicts itself).")]
+            ))
 
-                    Text("Research shows that contradictions create **Extraneous Cognitive Load** (Mayer's Coherence Principle) — readers waste mental energy reconciling conflicting information instead of focusing on actual content.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            InfoCard(model: .init(
+                symbol: CTXSymbol.privacy,
+                tint: .green,
+                paragraphs: [.body("All processing happens on your iPhone or iPad using Apple Intelligence. **No data ever leaves your device.** No internet connection needed.")]
+            ))
 
-                    Link(destination: URL(string: "https://www.sciencedirect.com/science/article/pii/S2666920X25001778")!) {
-                        Label("Based on: Dietrich et al., Koli Calling 2025", systemImage: "doc.text.fill")
-                            .font(.caption)
-                    }
-                    .tint(.indigo)
-                }
-            }
-
-            // --- Core capability ---
-            InfoCard(icon: "brain.head.profile", color: .purple) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Context Guard uses **on-device AI** to find factual contradictions in your documents — completely offline, fully private.")
-
-                    Text("**Requirement:** Enable Apple Intelligence in your iPhone or iPad Settings (Settings → Apple Intelligence & Siri) to use the AI check.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 4)
-                }
-            }
-
-            InfoCard(icon: "doc.on.doc", color: .blue) {
-                Text("It works across **multiple documents** (e.g. a permission slip vs. a teacher's note) and **within a single document** (e.g. a guide that contradicts itself).")
-            }
-
-            InfoCard(icon: "shield.checkered", color: .green) {
-                Text("All processing happens on your iPhone or iPad using Apple Intelligence. **No data ever leaves your device.** No internet connection needed.")
-            }
-
-            // --- Sustainability & Accessibility ---
-            InfoCard(icon: "leaf.fill", color: Color(red: 0.2, green: 0.65, blue: 0.35)) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("**Sustainability & Accessibility**")
-                        .font(.subheadline.weight(.semibold))
-
-                    Text("Context Guard helps reduce **material waste** — catching contradictions before documents are printed, distributed, or published prevents recall and reprinting of flawed materials.")
-
-                    Text("Unlike cloud AI tools, this app uses **zero network energy**: no servers, no data centers, no transmission costs. Every check runs locally on your device.")
-
-                    Text("Contradictions in educational materials create **cognitive barriers** that disproportionately affect learners with disabilities, who may struggle more to reconcile conflicting information. By surfacing inconsistencies automatically, Context Guard helps educators create more **accessible, inclusive materials** for all learners.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
+            InfoCard(model: .init(
+                symbol: CTXSymbol.leaf,
+                tint: .leaf,
+                title: "Sustainability & Accessibility",
+                paragraphs: [
+                    .body("Context Guard helps reduce **material waste** — catching contradictions before documents are printed, distributed, or published prevents recall and reprinting of flawed materials."),
+                    .body("Unlike cloud AI tools, this app uses **zero network energy**: no servers, no data centers, no transmission costs. Every check runs locally on your device."),
+                    .detail("Contradictions in educational materials create **cognitive barriers** that disproportionately affect learners with disabilities, who may struggle more to reconcile conflicting information. By surfacing inconsistencies automatically, Context Guard helps educators create more **accessible, inclusive materials** for all learners."),
+                ]
+            ))
 
             Text("Let's walk through three examples.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.top, 8)
+                .font(CTXFont.subheadline)
+                .foregroundStyle(CTXColor.textSecondary)
+                .padding(.top, CTXSpacing.s2)
         }
     }
 }
@@ -88,8 +74,8 @@ struct IntroductionWelcomeView: View {
 
 struct IntroductionDocumentStepView: View {
     let title: String
-    let icon: String
-    let iconColor: Color
+    let symbol: String
+    let tint: CTXTint
     let description: String
     let docs: [Document]
     let nextHint: String
@@ -98,33 +84,28 @@ struct IntroductionDocumentStepView: View {
     var body: some View {
         let titles = docs.map(\.title)
 
-        return VStack(spacing: 20) {
-            Label(title, systemImage: icon)
-                .font(.headline)
-                .foregroundStyle(iconColor)
+        VStack(spacing: CTXSpacing.s5) {
+            Label(title, systemImage: symbol)
+                .font(CTXFont.headline)
+                .foregroundStyle(tint.color)
 
-            Text(.init(description))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Text(ctxMarkdown: description)
+                .font(CTXFont.subheadline)
+                .foregroundStyle(CTXColor.textSecondary)
                 .multilineTextAlignment(.center)
 
-            VStack(spacing: 8) {
+            VStack(spacing: CTXSpacing.s2) {
                 ForEach(docs) { doc in
-                    Button {
-                        onPreview(doc)
-                    } label: {
-                        DocumentRowView(
-                            document: doc,
-                            accentColor: DocumentColorRegistry.color(for: doc.title, among: titles)
-                        )
-                    }
-                    .buttonStyle(.plain)
+                    DocumentRow(model: .init(
+                        document: doc,
+                        tint: DocumentTint.tint(for: doc.title, among: titles)
+                    )) { onPreview(doc) }
                 }
             }
 
-            Text(.init(nextHint))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            Text(ctxMarkdown: nextHint)
+                .font(CTXFont.caption)
+                .foregroundStyle(CTXColor.textSecondary)
         }
     }
 }
@@ -133,37 +114,30 @@ struct IntroductionDocumentStepView: View {
 
 struct IntroductionResultsView: View {
     let documents: [Document]
-    let description: String
+    var description: String?
     let issues: [ConsistencyIssue]
-    let footerIcon: String?
-    let footerColor: Color?
-    let footerContent: String?
+    /// Shown before the issue cards, so users know what they are looking at.
+    var explanation: InfoCard.Model?
 
     var body: some View {
-        VStack(spacing: 20) {
-            ResultSummaryBanner(issueCount: issues.count, documentCount: documents.count)
+        VStack(spacing: CTXSpacing.s5) {
+            ResultBanner(model: .init(issueCount: issues.count, documentCount: documents.count))
 
-            if !description.isEmpty {
-                Text(.init(description))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            if let description {
+                Text(ctxMarkdown: description)
+                    .font(CTXFont.subheadline)
+                    .foregroundStyle(CTXColor.textSecondary)
                     .multilineTextAlignment(.center)
             }
 
-            // Explanation card — shown BEFORE the issue cards so users
-            // understand what they're looking at before scrolling through results.
-            if let footerIcon = footerIcon, let footerColor = footerColor, let footerContent = footerContent {
-                InfoCard(icon: footerIcon, color: footerColor) {
-                    Text(.init(footerContent))
-                }
+            if let explanation {
+                InfoCard(model: explanation)
             }
 
             if issues.isEmpty {
-                AllClearView(message: "No contradictions were detected. The library guide is internally consistent — all its facts align.")
+                StatusMessage(model: .allClear("No contradictions were detected. The library guide is internally consistent — all its facts align."))
             } else {
-                ForEach(Array(issues.enumerated()), id: \.offset) { index, issue in
-                    IssueCard(issue: issue, index: index + 1, documents: documents)
-                }
+                IssueList(issues: issues, documents: documents)
             }
         }
     }
@@ -174,64 +148,61 @@ struct IntroductionResultsView: View {
 struct IntroductionTipsView: View {
     let onFinish: () -> Void
 
+    private let tips: [TipRow.Model] = [
+        .init(
+            icon: .init(symbol: CTXSymbol.importFiles, tint: .blue),
+            title: "Import Files",
+            detail: "Tap **Import Files** to load **.txt** or **.pdf** documents from the Files app. You can import up to **3 documents** at a time."
+        ),
+        .init(
+            icon: .init(symbol: CTXSymbol.scan, tint: .green),
+            title: "Scan Paper Documents",
+            detail: "Use your iPhone or iPad camera to **scan printed handouts**, whiteboards, or notes. Built-in OCR converts the scanned image to text automatically."
+        ),
+        .init(
+            icon: .init(symbol: CTXSymbol.check, tint: .purple),
+            title: "Run the AI Check",
+            detail: "Tap **Check for Contradictions** and the on-device AI will cross-reference all your documents. Results show **severity**, **exact quotes**, **paragraph locations**, and a **suggested fix**."
+        ),
+        .init(
+            icon: .init(symbol: CTXSymbol.share, tint: .orange),
+            title: "Export & Share",
+            detail: "Share your consistency report via **AirDrop**, **Messages**, or save it to **Files**."
+        ),
+        .init(
+            icon: .init(symbol: CTXSymbol.tap, tint: .teal),
+            title: "Manage Documents",
+            detail: "Tap any document to **preview** it. **Swipe left** to delete or preview. Use the **trash icon** to clear all documents at once."
+        ),
+    ]
+
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.green)
-                .padding(.top, 12)
+        VStack(spacing: CTXSpacing.s5) {
+            HeroHeader(model: .init(
+                symbol: CTXSymbol.done,
+                tint: .green,
+                title: "You're all set!",
+                message: "Here's how to check your own documents:"
+            ))
+            .padding(.top, CTXSpacing.s3)
 
-            Text("You're all set!")
-                .font(.title2.bold())
+            ForEach(tips, id: \.title) { TipRow(model: $0) }
 
-            Text("Here's how to check your own documents:")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            InfoCard(model: .init(
+                symbol: CTXSymbol.magic,
+                tint: .purple,
+                title: "Apple Intelligence Required",
+                paragraphs: [.detail("To run the AI consistency check, enable Apple Intelligence in your device settings: **Settings → Apple Intelligence & Siri**. The app requires an iPhone 15 Pro / iPad with M-series chip or newer.")]
+            ))
 
-            TipRow(icon: "folder.badge.plus", color: .blue,
-                   title: "Import Files",
-                   detail: "Tap **Import Files** to load **.txt** or **.pdf** documents from the Files app. You can import up to **3 documents** at a time.")
+            InfoCard(model: .init(
+                symbol: CTXSymbol.lock,
+                tint: .blue,
+                paragraphs: [.body("Everything runs **100% on-device** using Apple Intelligence. No internet connection needed. Your documents never leave your iPhone or iPad.")]
+            ))
 
-            TipRow(icon: "document.viewfinder", color: .green,
-                   title: "Scan Paper Documents",
-                   detail: "Use your iPhone or iPad camera to **scan printed handouts**, whiteboards, or notes. Built-in OCR converts the scanned image to text automatically.")
-
-            TipRow(icon: "sparkle.magnifyingglass", color: .purple,
-                   title: "Run the AI Check",
-                   detail: "Tap **Check for Contradictions** and the on-device AI will cross-reference all your documents. Results show **severity**, **exact quotes**, **paragraph locations**, and a **suggested fix**.")
-
-            TipRow(icon: "square.and.arrow.up", color: .orange,
-                   title: "Export & Share",
-                   detail: "Share your consistency report via **AirDrop**, **Messages**, or save it to **Files**.")
-
-            TipRow(icon: "hand.tap", color: .teal,
-                   title: "Manage Documents",
-                   detail: "Tap any document to **preview** it. **Swipe left** to delete or preview. Use the **trash icon** to clear all documents at once.")
-
-            InfoCard(icon: "wand.and.stars", color: .purple) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("**Apple Intelligence Required**")
-                        .font(.subheadline.weight(.semibold))
-                    Text("To run the AI consistency check, enable Apple Intelligence in your device settings: **Settings → Apple Intelligence & Siri**. The app requires an iPhone 15 Pro / iPad with M-series chip or newer.")
-                        .font(.caption)
-                }
-            }
-
-            InfoCard(icon: "lock.shield.fill", color: .blue) {
-                Text("Everything runs **100% on-device** using Apple Intelligence. No internet connection needed. Your documents never leave your iPhone or iPad.")
-            }
-
-            Button {
-                onFinish()
-            } label: {
-                Text("Get Started")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.blue)
-            .padding(.top, 8)
+            PrimaryButton(model: .init(title: "Get Started"), action: onFinish)
+                .padding(.top, CTXSpacing.s2)
         }
     }
 }

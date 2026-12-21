@@ -57,7 +57,7 @@ struct HomeView: View {
             .padding(.vertical, layout.sectionSpacing)
         }
         .sheet(item: $previewDocument) { doc in
-            DocumentPreviewSheet(document: doc)
+            DocumentSheet(model: .init(document: doc)) { previewDocument = nil }
         }
         .alert("Clear All Documents?", isPresented: $showClearConfirmation) {
             Button("Clear All", role: .destructive) {
@@ -72,44 +72,38 @@ struct HomeView: View {
     // MARK: - Header
 
     private var headerSection: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.system(size: layout.iconSize))
-                .foregroundStyle(.blue)
-                .accessibilityHidden(true)
-
-            Text("Context Guard")
-                .font(.largeTitle.bold())
-
-            Text("Check your documents for contradictions\nusing on-device AI — fully offline, fully private.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, layout.horizontalPadding)
-        }
+        HeroHeader(model: .init(
+            symbol: CTXSymbol.app,
+            tint: .blue,
+            title: "Context Guard",
+            message: "Check your documents for contradictions\nusing on-device AI — fully offline, fully private.",
+            size: .screen
+        ))
+        .padding(.horizontal, layout.horizontalPadding)
     }
 
     // MARK: - Loaded Documents
 
     private var loadedDocumentsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: CTXSpacing.s3) {
             HStack {
                 Text("Loaded Documents")
-                    .font(.headline)
+                    .font(CTXFont.headline)
+                    .accessibilityAddTraits(.isHeader)
 
                 Spacer()
 
                 Text("\(checker.documents.count) of \(ConsistencyChecker.maxDocuments)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(CTXFont.subheadline)
+                    .foregroundStyle(CTXColor.textSecondary)
                     .accessibilityLabel("\(checker.documents.count) of \(ConsistencyChecker.maxDocuments) documents loaded")
 
                 if !isCompact {
                     Picker("Layout", selection: $useGridView) {
-                        Image(systemName: "list.bullet")
+                        Image(systemName: CTXSymbol.list)
                             .accessibilityLabel("List")
                             .tag(false)
-                        Image(systemName: "square.grid.2x2")
+                        Image(systemName: CTXSymbol.grid)
                             .accessibilityLabel("Grid")
                             .tag(true)
                     }
@@ -120,10 +114,12 @@ struct HomeView: View {
                 Button(role: .destructive) {
                     showClearConfirmation = true
                 } label: {
-                    Image(systemName: "trash")
-                        .font(.subheadline)
+                    Image(systemName: CTXSymbol.trash)
+                        .font(CTXFont.subheadline)
+                        .frame(minWidth: CTXSize.tap, minHeight: CTXSize.tap, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
-                .tint(.red)
+                .tint(CTXTint.red.color)
                 .accessibilityLabel("Clear all documents")
             }
 
@@ -144,22 +140,19 @@ struct HomeView: View {
 
         return List {
             ForEach(checker.documents, id: \.id) { doc in
-                Button { previewDocument = doc } label: {
-                    DocumentRowView(document: doc)
-                }
-                .buttonStyle(.plain)
+                DocumentRow(model: .init(document: doc)) { previewDocument = doc }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) {
                         withAnimation { checker.removeDocument(id: doc.id) }
                     } label: {
-                        Label("Delete", systemImage: "trash")
+                        Label("Delete", systemImage: CTXSymbol.trash)
                     }
                     Button { previewDocument = doc } label: {
-                        Label("Preview", systemImage: "eye")
+                        Label("Preview", systemImage: CTXSymbol.preview)
                     }
-                    .tint(.blue)
+                    .tint(CTXColor.accent)
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowInsets(EdgeInsets(top: CTXSpacing.s1, leading: 0, bottom: CTXSpacing.s1, trailing: 0))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
             }
@@ -179,30 +172,27 @@ struct HomeView: View {
     // MARK: - Grid View (iPad)
 
     private var gridDocumentsView: some View {
-        let columns = [GridItem(.adaptive(minimum: 140, maximum: 160), spacing: 20)]
+        let columns = [GridItem(.adaptive(minimum: CTXSize.gridItem, maximum: 160), spacing: CTXSpacing.s5)]
 
-        return LazyVGrid(columns: columns, spacing: 20) {
+        return LazyVGrid(columns: columns, spacing: CTXSpacing.s5) {
             ForEach(checker.documents, id: \.id) { doc in
-                Button { previewDocument = doc } label: {
-                    DocumentGridItemView(document: doc)
-                }
-                .buttonStyle(.plain)
+                DocumentGridItem(model: .init(document: doc)) { previewDocument = doc }
                 .accessibilityAction(named: "Delete") {
                     withAnimation { checker.removeDocument(id: doc.id) }
                 }
                 .contextMenu {
                     Button { previewDocument = doc } label: {
-                        Label("Preview", systemImage: "eye")
+                        Label("Preview", systemImage: CTXSymbol.preview)
                     }
                     Button(role: .destructive) {
                         withAnimation { checker.removeDocument(id: doc.id) }
                     } label: {
-                        Label("Delete", systemImage: "trash")
+                        Label("Delete", systemImage: CTXSymbol.trash)
                     }
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, CTXSpacing.s2)
     }
 
     // MARK: - Token Limit Disclaimer
@@ -212,19 +202,12 @@ struct HomeView: View {
     private var contextWords: Int { contextTokens * 3 / 4 / 100 * 100 }
 
     private var tokenLimitDisclaimer: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "info.circle.fill")
-                .font(.subheadline)
-                .foregroundStyle(.blue)
-                .padding(.top, 1)
-                .accessibilityHidden(true)
-
-            Text("The on-device AI reads about **\(contextTokens.formatted()) tokens** (~\(contextWords.formatted()) words) at once, including its instructions and answer. Imports are limited to **\(ConsistencyChecker.maxDocuments) files** of 1–3 pages each. If the text is too long, the check stops and tells you how much to remove.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding(12)
-        .background(Color.blue.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+        InfoCard(model: .init(
+            symbol: CTXSymbol.info,
+            tint: .blue,
+            paragraphs: [.detail("The on-device AI reads about **\(contextTokens.formatted()) tokens** (~\(contextWords.formatted()) words) at once, including its instructions and answer. Imports are limited to **\(ConsistencyChecker.maxDocuments) files** of 1–3 pages each. If the text is too long, the check stops and tells you how much to remove.")],
+            style: .compact
+        ))
         .padding(.horizontal, layout.horizontalPadding)
     }
 
@@ -243,112 +226,83 @@ struct HomeView: View {
 
     @ViewBuilder
     private var actionCards: some View {
-        ActionCard(
-            icon: "folder.badge.plus",
-            title: "Import Files",
-            subtitle: checker.canAddMore
-                ? "Select .txt or .pdf"
-                : "Limit reached (\(ConsistencyChecker.maxDocuments) docs)",
-            color: checker.canAddMore ? .blue : .gray
-        ) {
-            if checker.canAddMore { showFileImporter = true }
-        }
-        .disabled(!checker.canAddMore)
+        let limitText = "Limit reached (\(ConsistencyChecker.maxDocuments) docs)"
 
-        ActionCard(
-            icon: "document.viewfinder",
+        ActionCard(model: .init(
+            symbol: CTXSymbol.importFiles,
+            title: "Import Files",
+            subtitle: checker.canAddMore ? "Select .txt or .pdf" : limitText,
+            tint: .blue,
+            isEnabled: checker.canAddMore
+        )) { showFileImporter = true }
+
+        ActionCard(model: .init(
+            symbol: CTXSymbol.scan,
             title: "Scan Files",
-            subtitle: checker.canAddMore
-                ? "Use iPhone/iPad camera"
-                : "Limit reached (\(ConsistencyChecker.maxDocuments) docs)",
-            color: checker.canAddMore ? .green : .gray
-        ) {
-            if checker.canAddMore { showScanner = true }
-        }
-        .disabled(!checker.canAddMore)
+            subtitle: checker.canAddMore ? "Use iPhone/iPad camera" : limitText,
+            tint: .green,
+            isEnabled: checker.canAddMore
+        )) { showScanner = true }
     }
 
     // MARK: - Run Check
 
     private var runCheckButton: some View {
-        Button {
+        PrimaryButton(model: .init(title: "Check for Contradictions", symbol: CTXSymbol.check)) {
             checker.startCheck()
-        } label: {
-            Label("Check for Contradictions", systemImage: "sparkle.magnifyingglass")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(.blue)
         .padding(.horizontal, layout.horizontalPadding)
     }
 
     // MARK: - Demo
 
     private var demoSection: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: CTXSpacing.s3) {
             Text("First time? Try it out:")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .font(CTXFont.subheadline)
+                .foregroundStyle(CTXColor.textSecondary)
 
-            Button {
+            SecondaryButton(model: .init(title: "Interactive Demo", symbol: CTXSymbol.play, style: .highlighted)) {
                 showDemo = true
-            } label: {
-                Label("Interactive Demo", systemImage: "play.fill")
-                    .font(.subheadline.weight(.medium))
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 20)
             }
-            .buttonStyle(.bordered)
-            .tint(.orange)
         }
     }
 
     // MARK: - Footer
 
     private var footerSection: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: CTXSpacing.s4) {
             Divider()
                 .padding(.horizontal, layout.horizontalPadding)
 
-            VStack(spacing: 6) {
+            VStack(spacing: CTXSpacing.s2) {
                 Text("Created by Mikhail Khinevich")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(CTXFont.footnoteMedium)
+                    .foregroundStyle(CTXColor.textSecondary)
 
-                HStack(spacing: 16) {
+                HStack(spacing: CTXSpacing.s4) {
                     Link(destination: URL(string: "https://www.linkedin.com/in/mikhail-khinevich-a56399219/")!) {
-                        Label("LinkedIn", systemImage: "person.crop.circle")
-                            .font(.footnote)
+                        Label("LinkedIn", systemImage: CTXSymbol.person)
                     }
                     Link(destination: URL(string: "https://github.com/khinevich")!) {
-                        Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
-                            .font(.footnote)
+                        Label("GitHub", systemImage: CTXSymbol.code)
                     }
                 }
-                .tint(.blue)
+                .font(CTXFont.footnote)
+                .tint(CTXColor.accent)
             }
 
             Divider()
                 .padding(.horizontal, layout.horizontalPadding)
 
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 1)
-                    .accessibilityHidden(true)
-
-                Text(
-                    "**AI Disclaimer.** Results are generated by an on-device Large Language Model and may contain inaccuracies or hallucinations. Always verify findings independently before acting on them. This tool is intended as a verification aid only and does not constitute legal, editorial, or factual authority. In accordance with the EU AI Act (Regulation (EU) 2024/1689), users are informed that AI-assisted output requires human oversight."
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
+            InfoCard(model: .init(
+                symbol: CTXSymbol.warning,
+                tint: .gray,
+                paragraphs: [.detail("**AI Disclaimer.** Results are generated by an on-device Large Language Model and may contain inaccuracies or hallucinations. Always verify findings independently before acting on them. This tool is intended as a verification aid only and does not constitute legal, editorial, or factual authority. In accordance with the EU AI Act (Regulation (EU) 2024/1689), users are informed that AI-assisted output requires human oversight.")],
+                style: .plain
+            ))
             .padding(.horizontal, layout.horizontalPadding)
-            .padding(.bottom, 8)
+            .padding(.bottom, CTXSpacing.s2)
         }
     }
 }

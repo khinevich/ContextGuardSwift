@@ -5,12 +5,26 @@ import SwiftUI
 struct ContextGuardUIKitCatalog: View {
     private enum Page: String, CaseIterable, Identifiable {
         case foundation = "Foundation"
+        case indicators = "Indicators"
+        case media = "Media"
+        case buttons = "Buttons"
+        case cards = "Cards"
+        case lists = "Lists"
+        case feedback = "Feedback"
+        case navigation = "Navigation"
 
         var id: String { rawValue }
 
         @ViewBuilder var destination: some View {
             switch self {
             case .foundation: FoundationPage()
+            case .indicators: IndicatorsPage()
+            case .media: MediaPage()
+            case .buttons: ButtonsPage()
+            case .cards: CardsPage()
+            case .lists: ListsPage()
+            case .feedback: FeedbackPage()
+            case .navigation: NavigationPage()
             }
         }
     }
@@ -108,6 +122,141 @@ private struct FoundationPage: View {
                     Text(name).font(CTXFont.footnote).foregroundStyle(CTXColor.textSecondary)
                 }
             }
+        }
+    }
+}
+
+private struct IndicatorsPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "SeverityBadge · high / medium / low") {
+                HStack(spacing: CTXSpacing.s3) {
+                    SeverityBadge(model: .previewHigh)
+                    SeverityBadge(model: .previewMedium)
+                    SeverityBadge(model: .previewLow)
+                }
+            }
+            Sample(caption: "IconTile · solid (issue card)") { IconTile(model: .previewSolid) }
+            Sample(caption: "IconTile · tinted (tips)") { IconTile(model: .previewTinted) }
+        }
+    }
+}
+
+private struct MediaPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "PageThumbnail · small (iPad row)") { PageThumbnail(model: .previewSmall) }
+            Sample(caption: "PageThumbnail · small, tinted") { PageThumbnail(model: .previewTinted) }
+            Sample(caption: "PageThumbnail · large (iPad grid)") { PageThumbnail(model: .previewLarge) }
+        }
+    }
+}
+
+private struct ButtonsPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "PrimaryButton · large, symbol (Home)") { PrimaryButton(model: .previewCheck) }
+            Sample(caption: "PrimaryButton · large (end of the demo)") { PrimaryButton(model: .previewPlain) }
+            Sample(caption: "PrimaryButton · inline (demo steps)") { PrimaryButton(model: .previewInline) }
+            Sample(caption: "SecondaryButton · neutral") { SecondaryButton(model: .previewNeutral) }
+            Sample(caption: "SecondaryButton · highlighted (demo on Home)") { SecondaryButton(model: .previewHighlighted) }
+        }
+    }
+}
+
+private struct CardsPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "ActionCard · import / scan") {
+                ActionCard(model: .previewImport)
+                ActionCard(model: .previewScan)
+            }
+            Sample(caption: "ActionCard · limit reached") { ActionCard(model: .previewDisabled) }
+            Sample(caption: "InfoCard · card") { InfoCard(model: .previewCard) }
+            Sample(caption: "InfoCard · card with title, detail and link") { InfoCard(model: .previewFull) }
+            Sample(caption: "InfoCard · compact (limit note)") { InfoCard(model: .previewCompact) }
+            Sample(caption: "InfoCard · plain (AI disclaimer)") { InfoCard(model: .previewPlain) }
+            Sample(caption: "PassageBlock · quote") { PassageBlock(model: .previewQuote) }
+            Sample(caption: "PassageBlock · quote, not found in the document") { PassageBlock(model: .previewNoParagraph) }
+            Sample(caption: "PassageBlock · suggested fix") { PassageBlock(model: .previewSuggestion) }
+            Sample(caption: "IssueCard · high, tap to collapse") { ToggledIssueCard(model: .previewHigh) }
+            Sample(caption: "IssueCard · medium") { ToggledIssueCard(model: .previewMedium) }
+            Sample(caption: "IssueCard · low") { ToggledIssueCard(model: .previewLow) }
+            Sample(caption: "IssueCard · collapsed") { ToggledIssueCard(model: .previewCollapsed) }
+            Sample(caption: "IssueCard · iPad layout") {
+                ToggledIssueCard(model: .previewHigh).environment(\.horizontalSizeClass, .regular)
+            }
+        }
+    }
+}
+
+/// `IssueCard` is stateless, so the catalog holds the open/closed state.
+private struct ToggledIssueCard: View {
+    @State var model: IssueCard.Model
+
+    var body: some View {
+        IssueCard(model: model) {
+            withAnimation(.easeInOut(duration: 0.25)) { model.isExpanded.toggle() }
+        }
+    }
+}
+
+private struct ListsPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "DocumentRow · iPhone: plain / tinted / long name") {
+                VStack(spacing: CTXSpacing.s2) {
+                    DocumentRow(model: .previewPlain)
+                    DocumentRow(model: .previewTinted)
+                    DocumentRow(model: .previewLongTitle)
+                }
+                .environment(\.horizontalSizeClass, .compact)
+            }
+            Sample(caption: "DocumentRow · iPad: plain / tinted") {
+                VStack(spacing: CTXSpacing.s2) {
+                    DocumentRow(model: .previewPlain)
+                    DocumentRow(model: .previewTinted)
+                }
+                .environment(\.horizontalSizeClass, .regular)
+            }
+            Sample(caption: "DocumentGridItem · normal / long name (iPad)") {
+                HStack(alignment: .top, spacing: CTXSpacing.s5) {
+                    DocumentGridItem(model: .previewDocument)
+                    DocumentGridItem(model: .previewLongTitle)
+                }
+            }
+            Sample(caption: "TipRow · last demo step") { TipRow(model: .previewScan) }
+        }
+    }
+}
+
+private struct FeedbackPage: View {
+    @State private var isSheetShown = false
+
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "ResultBanner · issues found") { ResultBanner(model: .previewIssues) }
+            Sample(caption: "ResultBanner · nothing found") { ResultBanner(model: .previewNoIssues) }
+            Sample(caption: "StatusMessage · success") { StatusMessage(model: .previewSuccess) }
+            Sample(caption: "StatusMessage · error") { StatusMessage(model: .previewError) }
+            Sample(caption: "AnalysisProgress · real check") { AnalysisProgress(model: .previewCancellable) }
+            Sample(caption: "AnalysisProgress · demo") { AnalysisProgress(model: .previewDemo) }
+            Sample(caption: "DocumentSheet · tap to open") {
+                Button("Open DocumentSheet") { isSheetShown = true }
+            }
+        }
+        .sheet(isPresented: $isSheetShown) {
+            DocumentSheet(model: .previewDocument) { isSheetShown = false }
+        }
+    }
+}
+
+private struct NavigationPage: View {
+    var body: some View {
+        CatalogPage {
+            Sample(caption: "HeroHeader · screen (Home)") { HeroHeader(model: .previewScreen) }
+            Sample(caption: "HeroHeader · step (demo)") { HeroHeader(model: .previewStep) }
+            Sample(caption: "HeroHeader · step with message") { HeroHeader(model: .previewStepMessage) }
         }
     }
 }

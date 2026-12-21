@@ -18,30 +18,20 @@ struct ResultsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                ResultSummaryBanner(
+            VStack(spacing: CTXSpacing.s6) {
+                ResultBanner(model: .init(
                     issueCount: checker.issues.count,
                     documentCount: checker.documents.count
-                )
+                ))
 
                 if checker.issues.isEmpty {
-                    AllClearView(message: "No contradictions were detected between your documents.")
+                    StatusMessage(model: .allClear("No contradictions were detected between your documents."))
                 } else {
-                    issuesList
+                    IssueList(issues: checker.issues, documents: checker.documents)
                 }
             }
-            .padding(.vertical, 24)
+            .padding(.vertical, CTXSpacing.s6)
             .padding(.horizontal, layout.horizontalPadding)
-        }
-    }
-
-    // MARK: - Issues List
-
-    private var issuesList: some View {
-        return VStack(spacing: 16) {
-            ForEach(Array(checker.issues.enumerated()), id: \.offset) { index, issue in
-                IssueCard(issue: issue, index: index + 1, documents: checker.documents)
-            }
         }
     }
 }

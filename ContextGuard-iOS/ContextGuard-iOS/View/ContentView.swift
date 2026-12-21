@@ -24,15 +24,19 @@ struct ContentView: View {
                         showDemo: $showDemo
                     )
                 case .analyzing:
-                    AnalyzingView(documents: checker.documents) {
+                    AnalysisProgress(model: .init(documents: checker.documents, canCancel: true)) {
                         withAnimation { checker.cancelCheck() }
                     }
+                    .padding(.horizontal, CTXSpacing.s6)
+                    .frame(maxHeight: .infinity)
                 case .completed:
                     ResultsView(checker: checker)
                 case .failed(let message):
-                    ErrorView(message: message) {
+                    StatusMessage(model: .failure(message)) {
                         withAnimation { checker.returnToDocuments() }
                     }
+                    .padding(.horizontal, CTXSpacing.s8)
+                    .frame(maxHeight: .infinity)
                 }
             }
             .navigationTitle(checker.state == .idle ? "" : "Context Guard")
@@ -91,8 +95,8 @@ struct ContentView: View {
         .overlay {
             if isReadingScan {
                 ProgressView("Reading scanned text…")
-                    .padding(24)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .padding(CTXSpacing.s6)
+                    .background(.regularMaterial, in: CTXRadius.shape(CTXRadius.lg))
             }
         }
         // MARK: - Import Problems Alert
