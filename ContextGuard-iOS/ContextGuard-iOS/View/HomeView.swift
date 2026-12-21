@@ -22,6 +22,10 @@ struct HomeView: View {
     /// Measured height of the document list's content, so the non-scrolling list
     /// grows with Dynamic Type and long titles instead of clipping rows.
     @State private var listContentHeight: CGFloat?
+    #if DEBUG
+    @State private var versionTaps = 0
+    @State private var lastVersionTap = Date.distantPast
+    #endif
 
     private var layout: AppLayout { AppLayout.current(for: sizeClass) }
     private var isCompact: Bool { sizeClass == .compact }
@@ -302,9 +306,43 @@ struct HomeView: View {
                 style: .plain
             ))
             .padding(.horizontal, layout.horizontalPadding)
-            .padding(.bottom, CTXSpacing.s2)
+
+            versionRow
+                .padding(.bottom, CTXSpacing.s2)
         }
     }
+
+    // MARK: - Version
+
+    /// "Version 2.0 (2)", read from the bundle. In Debug builds, five taps open the debug menu.
+    private var versionRow: some View {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+
+        return Text("Version \(version) (\(build))")
+            .font(CTXFont.caption)
+            .foregroundStyle(CTXColor.textTertiary)
+            .frame(minWidth: CTXSize.tap, minHeight: CTXSize.tap)
+            .contentShape(Rectangle())
+            #if DEBUG
+            .onTapGesture(perform: countVersionTap)
+            #endif
+            .accessibilityLabel("Version \(version), build \(build)")
+    }
+
+    #if DEBUG
+    /// Five taps, each within a second of the last, open the debug menu.
+    private func countVersionTap() {
+        let now = Date.now
+        versionTaps = now.timeIntervalSince(lastVersionTap) < 1 ? versionTaps + 1 : 1
+        lastVersionTap = now
+        if versionTaps >= 5 {
+            versionTaps = 0
+            NotificationCenter.default.post(name: .openDebugMenu, object: nil)
+        }
+    }
+    #endif
 }
 
 // MARK: - Previews
