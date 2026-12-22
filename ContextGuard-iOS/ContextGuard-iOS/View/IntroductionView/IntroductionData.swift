@@ -91,39 +91,39 @@ enum DemoData {
 
     static let twoDocIssues: [ConsistencyIssue] = [
         ConsistencyIssue(
-            severity: .high,
-            rationale: "The trip destination is completely different across the two documents.",
-            sourceText: "trip to the Science Museum in the city center",
             sourceDocument: "DemoScienceMuseumTrip.txt",
-            targetText: "trip to the Water Park at the beach",
+            sourceText: "trip to the Science Museum in the city center",
             targetDocument: "DemoTeacherTripUpdate.txt",
+            targetText: "trip to the Water Park at the beach",
+            rationale: "The trip destination is completely different across the two documents.",
+            severity: .high,
             suggestedFix: "Confirm the actual destination — Science Museum or Water Park — and update both documents."
         ),
         ConsistencyIssue(
-            severity: .medium,
-            rationale: "The trip date and departure time are contradictory.",
-            sourceText: "Monday, June 1st at 8:00 AM",
             sourceDocument: "DemoScienceMuseumTrip.txt",
-            targetText: "Wednesday, June 3rd at 10:00 AM",
+            sourceText: "Monday, June 1st at 8:00 AM",
             targetDocument: "DemoTeacherTripUpdate.txt",
+            targetText: "Wednesday, June 3rd at 10:00 AM",
+            rationale: "The trip date and departure time are contradictory.",
+            severity: .medium,
             suggestedFix: "Align the trip date — parents need one consistent date and time."
         ),
         ConsistencyIssue(
-            severity: .medium,
-            rationale: "The food instructions directly contradict each other.",
-            sourceText: "bring a packed lunch from home",
             sourceDocument: "DemoScienceMuseumTrip.txt",
-            targetText: "You do not need to bring food",
+            sourceText: "bring a packed lunch from home",
             targetDocument: "DemoTeacherTripUpdate.txt",
+            targetText: "You do not need to bring food",
+            rationale: "The food instructions directly contradict each other.",
+            severity: .medium,
             suggestedFix: "Clarify whether students should pack lunch or if food is provided."
         ),
         ConsistencyIssue(
-            severity: .medium,
-            rationale: "The dress code contradicts across documents.",
-            sourceText: "must wear their blue school uniform",
             sourceDocument: "DemoScienceMuseumTrip.txt",
-            targetText: "Do not wear your school uniform",
+            sourceText: "must wear their blue school uniform",
             targetDocument: "DemoTeacherTripUpdate.txt",
+            targetText: "Do not wear your school uniform",
+            rationale: "The dress code contradicts across documents.",
+            severity: .medium,
             suggestedFix: "Specify one dress code — school uniform or swimming clothes."
         ),
     ]
@@ -138,30 +138,30 @@ enum DemoData {
 
     static let singleDocIssues: [ConsistencyIssue] = [
         ConsistencyIssue(
-            severity: .high,
-            rationale: "The snack policy directly contradicts the camp shop description.",
-            sourceText: "No candy, soda, or sugary snacks are allowed",
             sourceDocument: "DemoSummerCampGuide.txt",
-            targetText: "buy candy and soda",
+            sourceText: "No candy, soda, or sugary snacks are allowed",
             targetDocument: "DemoSummerCampGuide.txt",
+            targetText: "buy candy and soda",
+            rationale: "The snack policy directly contradicts the camp shop description.",
+            severity: .high,
             suggestedFix: "Decide whether candy and soda are banned or sold — remove one of the conflicting statements."
         ),
         ConsistencyIssue(
-            severity: .high,
-            rationale: "The hat policy contradicts itself within the same document.",
-            sourceText: "must always wear a sun hat",
             sourceDocument: "DemoSummerCampGuide.txt",
-            targetText: "Hats are not allowed at camp",
+            sourceText: "must always wear a sun hat",
             targetDocument: "DemoSummerCampGuide.txt",
+            targetText: "Hats are not allowed at camp",
+            rationale: "The hat policy contradicts itself within the same document.",
+            severity: .high,
             suggestedFix: "Clarify whether hats are required outside or banned entirely."
         ),
         ConsistencyIssue(
-            severity: .high,
-            rationale: "The grading section says there are no tests, but then describes a final exam.",
-            sourceText: "There are no tests at this camp",
             sourceDocument: "DemoSummerCampGuide.txt",
-            targetText: "The final exam is on Friday afternoon",
+            sourceText: "There are no tests at this camp",
             targetDocument: "DemoSummerCampGuide.txt",
+            targetText: "The final exam is on Friday afternoon",
+            rationale: "The grading section says there are no tests, but then describes a final exam.",
+            severity: .high,
             suggestedFix: "Remove either the 'no tests' claim or the final exam details."
         ),
     ]

@@ -19,8 +19,9 @@ struct ActionCard: View {
                     .foregroundStyle(CTXColor.textSecondary)
             }
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, CTXSize.actionCardPadding)
+            .padding(.horizontal, CTXSpacing.s2)
             .ctxCard()
             .contentShape(CTXRadius.shape(CTXRadius.lg))
         }

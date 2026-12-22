@@ -5,7 +5,9 @@ extension StatusMessage {
     struct Model: Equatable {
         var title: String
         var message: String
-        /// "Try Again"; `nil` = no button.
+        /// The documents this is about, if any.
+        var legend: DocumentLegend.Model?
+        /// "Back to Documents"; `nil` = no button.
         var actionTitle: String?
         var style: Style
 
@@ -18,11 +20,13 @@ extension StatusMessage {
 #if DEBUG
 extension StatusMessage.Model {
     static let previewSuccess = Self(
-        title: "All Clear", message: "No contradictions were detected between your documents.", style: .success
+        title: "No Contradictions Found",
+        message: "The on-device AI can miss some, so read important documents yourself.",
+        legend: .previewTwo, actionTitle: "Back to Documents", style: .success
     )
     static let previewError = Self(
-        title: "Something went wrong", message: "Please enable Apple Intelligence in Settings.",
-        actionTitle: "Try Again", style: .error
+        title: "Apple Intelligence Is Off", message: "Please enable Apple Intelligence in Settings.",
+        actionTitle: "Back to Documents", style: .error
     )
 }
 #endif

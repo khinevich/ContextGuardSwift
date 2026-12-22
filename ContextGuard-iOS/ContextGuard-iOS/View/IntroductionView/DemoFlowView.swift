@@ -37,7 +37,7 @@ struct DemoFlowView: View {
 
                     Text("Step \(step.rawValue + 1) of \(DemoStep.allCases.count)")
                         .font(CTXFont.caption2)
-                        .foregroundStyle(CTXColor.textTertiary)
+                        .foregroundStyle(CTXColor.textSecondary)
                         .padding(.top, CTXSpacing.s2)
 
                     ScrollView {
@@ -93,7 +93,7 @@ struct DemoFlowView: View {
                 tint: .blue,
                 description: "Imagine a school sends these two communications about a field trip. Can you spot the contradictions?",
                 docs: [DemoData.tripDoc, DemoData.teacherDoc],
-                nextHint: "Tap **Next** to run the AI check.",
+                nextHint: "Tap **Next** to see an example check.",
                 onPreview: { previewDocument = $0 }
             )
 
@@ -103,12 +103,12 @@ struct DemoFlowView: View {
         case .twoDocsResults:
             IntroductionResultsView(
                 documents: [DemoData.tripDoc, DemoData.teacherDoc],
-                description: "The AI found these contradictions between the two school trip documents:",
+                description: "The two school trip documents contradict each other in these places:",
                 issues: DemoData.twoDocIssues,
                 explanation: .init(
                     symbol: CTXSymbol.suggestion,
                     tint: .orange,
-                    paragraphs: [.body("Each issue shows **which documents** conflict, **what text** contradicts, and a **suggested fix**. Colors are consistent per document.")]
+                    paragraphs: [.body("**Tap a contradiction** to read both passages and a **suggested fix**. Each document keeps its own color.")]
                 )
             )
 
@@ -119,7 +119,7 @@ struct DemoFlowView: View {
                 tint: .purple,
                 description: "Context Guard also catches contradictions **inside a single document**. This camp guide has several rules that contradict each other:",
                 docs: [DemoData.campDoc],
-                nextHint: "Tap **Next** to find the internal contradictions.",
+                nextHint: "Tap **Next** to see the internal contradictions.",
                 onPreview: { previewDocument = $0 }
             )
 
@@ -129,7 +129,7 @@ struct DemoFlowView: View {
         case .singleDocResults:
             IntroductionResultsView(
                 documents: [DemoData.campDoc],
-                description: "The AI found contradictions **within the same document** — the camp guide contradicts its own rules:",
+                description: "These contradictions are **within the same document** — the camp guide contradicts its own rules:",
                 issues: DemoData.singleDocIssues
             )
 
@@ -138,9 +138,9 @@ struct DemoFlowView: View {
                 title: "A well-written document",
                 symbol: CTXSymbol.verified,
                 tint: .green,
-                description: "Not every document has contradictions. Here's a well-written library guide — let's see if the AI finds any issues:",
+                description: "Not every document has contradictions. Here's a well-written library guide, and what a check looks like when there is nothing to find:",
                 docs: [DemoData.libraryDoc],
-                nextHint: "Tap **Next** to run the check.",
+                nextHint: "Tap **Next** to see the result.",
                 onPreview: { previewDocument = $0 }
             )
 
@@ -154,7 +154,7 @@ struct DemoFlowView: View {
                 explanation: .init(
                     symbol: CTXSymbol.info,
                     tint: .blue,
-                    paragraphs: [.body("When no contradictions are found, Context Guard confirms your document is consistent. This is the result you want to see for your own documents.")]
+                    paragraphs: [.body("This is what you see when a check finds nothing. It is a good sign, but not a guarantee.")]
                 )
             )
 
@@ -168,7 +168,7 @@ struct DemoFlowView: View {
     /// Simulated analysis: shows the real analyzing screen, then moves on.
     /// `.task` is cancelled when the step changes or the demo is skipped.
     private func analyzingStep(_ docs: [Document]) -> some View {
-        AnalysisProgress(model: .init(documents: docs, canCancel: false))
+        AnalysisProgress(model: .demo(documents: docs))
             .task {
                 guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
                 advance()

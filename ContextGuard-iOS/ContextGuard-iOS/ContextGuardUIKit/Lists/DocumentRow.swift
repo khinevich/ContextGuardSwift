@@ -16,7 +16,7 @@ struct DocumentRow: View {
             HStack(spacing: padding) {
                 if isCompact {
                     Image(systemName: CTXSymbol.document)
-                        .foregroundStyle(model.tint?.color ?? CTXColor.accent)
+                        .foregroundStyle(model.tint?.text ?? CTXColor.accent)
                         .accessibilityHidden(true)
                 } else {
                     PageThumbnail(model: .init(text: model.pageText, tint: model.tint))
@@ -25,7 +25,7 @@ struct DocumentRow: View {
                 VStack(alignment: .leading, spacing: CTXSpacing.s0) {
                     Text(model.title)
                         .font(isCompact ? CTXFont.subheadlineMedium : CTXFont.bodyMedium)
-                        .foregroundStyle(model.tint?.color ?? CTXColor.textPrimary)
+                        .foregroundStyle(model.tint?.text ?? CTXColor.textPrimary)
                         .multilineTextAlignment(.leading)
                     Text(model.detail)
                         .font(CTXFont.caption)

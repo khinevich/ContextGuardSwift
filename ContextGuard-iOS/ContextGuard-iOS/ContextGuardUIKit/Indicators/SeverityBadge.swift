@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Pill that says how serious an issue is. Used in the header of an `IssueCard`.
+/// Pill that says how serious a contradiction is. Heads a group in the results and the page of a contradiction.
 struct SeverityBadge: View {
     let model: Model
 
     var body: some View {
         Text(model.title)
             .font(CTXFont.caption2Bold)
-            .foregroundStyle(model.level.tint.color)
+            .foregroundStyle(model.level.tint.text)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, CTXSpacing.s2)

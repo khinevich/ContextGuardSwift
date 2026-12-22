@@ -41,7 +41,7 @@ struct PageThumbnail: View {
 }
 
 /// Triangle for the folded top-right corner.
-private struct PageFold: Shape {
+private nonisolated struct PageFold: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.maxX, y: rect.minY))

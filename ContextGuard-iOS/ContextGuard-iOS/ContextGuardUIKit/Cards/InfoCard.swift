@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Symbol with explaining text. Used in the demo, and on Home for the limit note and the AI disclaimer.
+/// Symbol with explaining text. Used in the demo, and on Home when the AI isn't available.
 struct InfoCard: View {
     let model: Model
     var onLinkTap: () -> Void = {}
@@ -15,8 +15,6 @@ struct InfoCard: View {
             content
                 .padding(CTXSpacing.s3)
                 .ctxTintedSurface(model.tint)
-        case .plain:
-            content
         }
     }
 
@@ -43,7 +41,7 @@ struct InfoCard: View {
                     Button(action: onLinkTap) {
                         Label(linkTitle, systemImage: CTXSymbol.document)
                             .font(CTXFont.caption)
-                            .foregroundStyle(model.tint.color)
+                            .foregroundStyle(model.tint.text)
                             .multilineTextAlignment(.leading)
                             .frame(minHeight: CTXSize.tap)
                             .contentShape(Rectangle())
@@ -61,7 +59,6 @@ struct InfoCard: View {
         switch model.style {
         case .card: CTXFont.body
         case .compact: CTXFont.subheadline
-        case .plain: CTXFont.footnote
         }
     }
 
@@ -82,7 +79,6 @@ struct InfoCard: View {
             InfoCard(model: .previewCard)
             InfoCard(model: .previewFull)
             InfoCard(model: .previewCompact)
-            InfoCard(model: .previewPlain)
         }
         .padding(CTXSpacing.s5)
     }

@@ -85,6 +85,45 @@ final class ConsistencyCheckerSpec: QuickSpec {
             }
         }
 
+        describe("findings") {
+            func issue(_ severity: Severity, _ rationale: String) -> ConsistencyIssue {
+                makeIssue(severity: severity, source: "A", in: "a.txt", target: "B", in: "a.txt", rationale: rationale)
+            }
+
+            beforeEach {
+                checker.issues = [issue(.low, "1"), issue(.high, "2"), issue(.medium, "3"), issue(.high, "4")]
+            }
+
+            it("are sorted by severity, and otherwise keep their order") {
+                expect(checker.findings.map(\.issue.rationale)).to(equal(["2", "4", "3", "1"]))
+                expect(checker.issues.map(\.rationale)).to(equal(["2", "4", "3", "1"]))
+            }
+
+            it("can be solved and opened again") {
+                let id = checker.findings[1].id
+                checker.toggleSolved(id)
+                expect(checker.findings.map(\.status)).to(equal([.open, .solved, .open, .open]))
+                checker.toggleSolved(id)
+                expect(checker.findings.map(\.status)).to(equal([.open, .open, .open, .open]))
+            }
+
+            it("leave the results when dismissed, and can be restored in the same place") {
+                checker.dismiss(checker.findings[1].id)
+                expect(checker.issues.map(\.rationale)).to(equal(["2", "3", "1"]))
+                expect(checker.dismissedCount).to(equal(1))
+                checker.restoreDismissed()
+                expect(checker.issues.map(\.rationale)).to(equal(["2", "4", "3", "1"]))
+                expect(checker.dismissedCount).to(equal(0))
+            }
+
+            it("are forgotten, also the dismissed ones, when the user goes back") {
+                checker.dismiss(checker.findings[0].id)
+                checker.returnToDocuments()
+                expect(checker.findings).to(beEmpty())
+                expect(checker.dismissedCount).to(equal(0))
+            }
+        }
+
         describe("returnToDocuments and clear") {
             beforeEach {
                 checker.addDocument(makeDocument("a.txt", "A"))

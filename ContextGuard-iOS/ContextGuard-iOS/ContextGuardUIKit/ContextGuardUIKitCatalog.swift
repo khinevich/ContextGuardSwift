@@ -83,9 +83,9 @@ private struct FoundationPage: View {
         ("textTertiary", CTXColor.textTertiary), ("accent", CTXColor.accent),
     ]
     private let fonts: [(String, Font)] = [
-        ("largeTitle", CTXFont.largeTitle), ("title2", CTXFont.title2), ("title2Medium", CTXFont.title2Medium),
+        ("largeTitle", CTXFont.largeTitle), ("title2", CTXFont.title2),
         ("title3", CTXFont.title3), ("headline", CTXFont.headline), ("body", CTXFont.body),
-        ("bodyMedium", CTXFont.bodyMedium), ("callout", CTXFont.callout), ("subheadline", CTXFont.subheadline),
+        ("bodyMedium", CTXFont.bodyMedium), ("subheadline", CTXFont.subheadline),
         ("subheadlineMedium", CTXFont.subheadlineMedium), ("subheadlineSemibold", CTXFont.subheadlineSemibold),
         ("footnote", CTXFont.footnote), ("footnoteMedium", CTXFont.footnoteMedium), ("caption", CTXFont.caption),
         ("captionBold", CTXFont.captionBold), ("caption2", CTXFont.caption2), ("caption2Bold", CTXFont.caption2Bold),
@@ -119,7 +119,7 @@ private struct FoundationPage: View {
             ForEach(tints, id: \.0) { name, tint in
                 VStack(spacing: CTXSpacing.s1) {
                     CTXRadius.shape(CTXRadius.md).fill(tint.color).frame(height: CTXSize.tap)
-                    Text(name).font(CTXFont.footnote).foregroundStyle(CTXColor.textSecondary)
+                    Text(name).font(CTXFont.footnote).foregroundStyle(tint.text)
                 }
             }
         }
@@ -136,7 +136,7 @@ private struct IndicatorsPage: View {
                     SeverityBadge(model: .previewLow)
                 }
             }
-            Sample(caption: "IconTile · solid (issue card)") { IconTile(model: .previewSolid) }
+            Sample(caption: "IconTile · solid (demo on Home)") { IconTile(model: .previewSolid) }
             Sample(caption: "IconTile · tinted (tips)") { IconTile(model: .previewTinted) }
         }
     }
@@ -158,8 +158,9 @@ private struct ButtonsPage: View {
             Sample(caption: "PrimaryButton · large, symbol (Home)") { PrimaryButton(model: .previewCheck) }
             Sample(caption: "PrimaryButton · large (end of the demo)") { PrimaryButton(model: .previewPlain) }
             Sample(caption: "PrimaryButton · inline (demo steps)") { PrimaryButton(model: .previewInline) }
-            Sample(caption: "SecondaryButton · neutral") { SecondaryButton(model: .previewNeutral) }
-            Sample(caption: "SecondaryButton · highlighted (demo on Home)") { SecondaryButton(model: .previewHighlighted) }
+            Sample(caption: "SecondaryButton") { SecondaryButton(model: .previewPlain) }
+            Sample(caption: "SecondaryButton · symbol (On-device AI)") { SecondaryButton(model: .previewSymbol) }
+            Sample(caption: "InfoButton · about (Home)") { InfoButton(model: .previewAbout) }
         }
     }
 }
@@ -172,34 +173,15 @@ private struct CardsPage: View {
                 ActionCard(model: .previewScan)
             }
             Sample(caption: "ActionCard · limit reached") { ActionCard(model: .previewDisabled) }
+            Sample(caption: "ActionRow · demo (Home)") { ActionRow(model: .previewDemo) }
             Sample(caption: "InfoCard · card") { InfoCard(model: .previewCard) }
             Sample(caption: "InfoCard · card with title, detail and link") { InfoCard(model: .previewFull) }
-            Sample(caption: "InfoCard · compact (limit note)") { InfoCard(model: .previewCompact) }
-            Sample(caption: "InfoCard · plain (AI disclaimer)") { InfoCard(model: .previewPlain) }
-            Sample(caption: "PassageBlock · quote") { PassageBlock(model: .previewQuote) }
+            Sample(caption: "InfoCard · compact (AI not available)") { InfoCard(model: .previewCompact) }
+            Sample(caption: "PassageBlock · paragraph with the quote") { PassageBlock(model: .previewQuote) }
             Sample(caption: "PassageBlock · quote, not found in the document") { PassageBlock(model: .previewNoParagraph) }
-            Sample(caption: "PassageBlock · suggested fix") { PassageBlock(model: .previewSuggestion) }
-            Sample(caption: "IssueCard · high, tap to collapse") { ToggledIssueCard(model: .previewHigh) }
-            Sample(caption: "IssueCard · medium") { ToggledIssueCard(model: .previewMedium) }
-            Sample(caption: "IssueCard · low") { ToggledIssueCard(model: .previewLow) }
-            Sample(caption: "IssueCard · collapsed") { ToggledIssueCard(model: .previewCollapsed) }
-            Sample(caption: "IssueCard · iPad layout") {
-                ToggledIssueCard(model: .previewHigh).environment(\.horizontalSizeClass, .regular)
+            Sample(caption: "SuggestedFix") {
+                SuggestedFix(text: "Verify the correct habitat. Emperor penguins are native to Antarctica.")
             }
-            Sample(caption: "IssueCard · very large text") {
-                ToggledIssueCard(model: .previewHigh).dynamicTypeSize(.accessibility3)
-            }
-        }
-    }
-}
-
-/// `IssueCard` is stateless, so the catalog holds the open/closed state.
-private struct ToggledIssueCard: View {
-    @State var model: IssueCard.Model
-
-    var body: some View {
-        IssueCard(model: model) {
-            withAnimation(.easeInOut(duration: 0.25)) { model.isExpanded.toggle() }
         }
     }
 }
@@ -228,6 +210,18 @@ private struct ListsPage: View {
                     DocumentGridItem(model: .previewLongTitle)
                 }
             }
+            Sample(caption: "DocumentLegend") { DocumentLegend(model: .previewTwo) }
+            Sample(caption: "IssueRow · open / selected (iPad) / solved") {
+                VStack(spacing: 0) {
+                    IssueRow(model: .previewOpen)
+                    IssueRow(model: .previewSelected)
+                    IssueRow(model: .previewSolved)
+                }
+                .ctxCard()
+            }
+            Sample(caption: "IssueRow · very large text") {
+                IssueRow(model: .previewOpen).ctxCard().dynamicTypeSize(.accessibility3)
+            }
             Sample(caption: "TipRow · last demo step") { TipRow(model: .previewScan) }
         }
     }
@@ -238,11 +232,10 @@ private struct FeedbackPage: View {
 
     var body: some View {
         CatalogPage {
-            Sample(caption: "ResultBanner · issues found") { ResultBanner(model: .previewIssues) }
-            Sample(caption: "ResultBanner · nothing found") { ResultBanner(model: .previewNoIssues) }
-            Sample(caption: "StatusMessage · success") { StatusMessage(model: .previewSuccess) }
-            Sample(caption: "StatusMessage · error") { StatusMessage(model: .previewError) }
-            Sample(caption: "AnalysisProgress · real check") { AnalysisProgress(model: .previewCancellable) }
+            Sample(caption: "StatusMessage · nothing found") { StatusMessage(model: .previewSuccess) }
+            Sample(caption: "StatusMessage · check failed") { StatusMessage(model: .previewError) }
+            Sample(caption: "AnalysisProgress · comparing") { AnalysisProgress(model: .previewComparing) }
+            Sample(caption: "AnalysisProgress · checking again") { AnalysisProgress(model: .previewConfirming) }
             Sample(caption: "AnalysisProgress · demo") { AnalysisProgress(model: .previewDemo) }
             Sample(caption: "DocumentSheet · tap to open") {
                 Button("Open DocumentSheet") { isSheetShown = true }

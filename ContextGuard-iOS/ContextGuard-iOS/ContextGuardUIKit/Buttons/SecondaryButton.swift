@@ -1,25 +1,19 @@
 import SwiftUI
 
-/// Quieter action on a light fill: "Cancel", "Try Again", "Interactive Demo".
+/// Quieter action on a light gray fill: "Cancel", "Back to Documents", "Not a Contradiction".
 struct SecondaryButton: View {
     let model: Model
     var action: () -> Void = {}
 
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         Button(action: action) {
-            switch model.style {
-            case .neutral:
-                label
-                    .frame(minHeight: CTXSize.inlineButtonLabel)
-            case .highlighted:
-                label
-                    .font(CTXFont.subheadlineMedium)
-                    .frame(minHeight: CTXSize.inlineButtonLabel)
-                    .padding(.horizontal, CTXSpacing.s5)
-            }
+            label
+                .foregroundStyle(isEnabled ? CTXTint.blue.text : CTXColor.textTertiary)
+                .frame(minHeight: CTXSize.inlineButtonLabel)
         }
         .buttonStyle(.bordered)
-        .tint(model.style == .highlighted ? CTXTint.orange.color : nil) // nil = gray fill, accent text
     }
 
     @ViewBuilder
@@ -35,8 +29,8 @@ struct SecondaryButton: View {
 #if DEBUG
 #Preview("SecondaryButton") {
     VStack(spacing: CTXSpacing.s4) {
-        SecondaryButton(model: .previewNeutral)
-        SecondaryButton(model: .previewHighlighted)
+        SecondaryButton(model: .previewPlain)
+        SecondaryButton(model: .previewSymbol)
     }
     .padding(CTXSpacing.s5)
 }

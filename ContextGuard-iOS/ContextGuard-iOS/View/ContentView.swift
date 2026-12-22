@@ -6,6 +6,9 @@ struct ContentView: View {
     @State private var showFileImporter = false
     @State private var showScanner = false
     @State private var isReadingScan = false
+    /// What the scanner returned. Handled once the scanner is closed, because an alert
+    /// can't be shown while it is still closing.
+    @State private var scanResult: Result<[CGImage], any Error>?
     @State private var showDemo = false
 
     /// Files that were not imported (over the limit or unreadable), shown in one alert.
@@ -24,31 +27,32 @@ struct ContentView: View {
                         showDemo: $showDemo
                     )
                 case .analyzing:
-                    AnalysisProgress(model: .init(documents: checker.documents, canCancel: true)) {
-                        withAnimation { checker.cancelCheck() }
+                    centered {
+                        AnalysisProgress(model: .init(documents: checker.documents, progress: checker.progress)) {
+                            withAnimation { checker.cancelCheck() }
+                        }
+                        .padding(.horizontal, CTXSpacing.s6)
                     }
-                    .padding(.horizontal, CTXSpacing.s6)
-                    .frame(maxHeight: .infinity)
                 case .completed:
                     ResultsView(checker: checker)
-                case .failed(let message):
-                    StatusMessage(model: .failure(message)) {
-                        withAnimation { checker.returnToDocuments() }
+                case .failed(let failure):
+                    centered {
+                        StatusMessage(model: .failure(failure)) {
+                            withAnimation { checker.returnToDocuments() }
+                        }
+                        .padding(.horizontal, CTXSpacing.s8)
                     }
-                    .padding(.horizontal, CTXSpacing.s8)
-                    .frame(maxHeight: .infinity)
                 }
             }
-            .navigationTitle(checker.state == .idle ? "" : "Context Guard")
-            .toolbar(checker.state == .idle ? .hidden : .visible, for: .navigationBar)
+            .navigationTitle(checker.state == .completed ? "Results" : "")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(checker.state == .completed ? .visible : .hidden, for: .navigationBar)
             .toolbar {
-                if checker.state != .idle && checker.state != .analyzing {
+                if checker.state == .completed {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Reset") {
-                            withAnimation { checker.clear() }
+                        Button("Back to Documents", systemImage: CTXSymbol.back) {
+                            withAnimation { checker.returnToDocuments() }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.accentColor)
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         if let fileURL = checker.reportURL {
@@ -77,13 +81,17 @@ struct ContentView: View {
             reportImportProblems(problems)
         }
         // MARK: - Scanner
-        .fullScreenCover(isPresented: $showScanner) {
+        .fullScreenCover(isPresented: $showScanner, onDismiss: handleScanResult) {
             DocumentScannerView(
                 onScan: { pages in
+                    scanResult = .success(pages)
                     showScanner = false
-                    readScannedText(from: pages)
                 },
                 onCancel: {
+                    showScanner = false
+                },
+                onError: { error in
+                    scanResult = .failure(error)
                     showScanner = false
                 }
             )
@@ -92,6 +100,8 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showDemo) {
             DemoFlowView()
         }
+        // The scan needs a free slot when it is done, so nothing else can be started meanwhile.
+        .disabled(isReadingScan)
         .overlay {
             if isReadingScan {
                 ProgressView("Reading scanned text…")
@@ -104,6 +114,23 @@ struct ContentView: View {
             Button("OK") {}
         } message: {
             Text(importProblems.joined(separator: "\n\n"))
+        }
+    }
+
+    /// Centers the content, but scrolls when it doesn't fit (large text, landscape),
+    /// so its button can always be reached.
+    private func centered(@ViewBuilder _ content: () -> some View) -> some View {
+        ScrollView { content() }
+            .defaultScrollAnchor(.center, for: .alignment)
+            .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func handleScanResult() {
+        defer { scanResult = nil }
+        switch scanResult {
+        case .success(let pages): readScannedText(from: pages)
+        case .failure(let error): reportImportProblems(["The scan failed. \(error.localizedDescription)"])
+        case nil: break   // cancelled
         }
     }
 

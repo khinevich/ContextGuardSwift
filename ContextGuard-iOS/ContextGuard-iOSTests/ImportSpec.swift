@@ -38,6 +38,17 @@ final class ImportSpec: QuickSpec {
             expect(checker.documents.first?.content).to(equal("Café – 5 €"))
         }
 
+        it("reads a UTF-16 text file") {
+            let url = write("Exported.txt", "Café opens at 9.".data(using: .utf16)!)
+            expect(checker.importFiles(from: [url])).to(beEmpty())
+            expect(checker.documents.first?.content).to(equal("Café opens at 9."))
+        }
+
+        it("reports a damaged PDF") {
+            let url = write("Broken.pdf", Data("not a pdf".utf8))
+            expect(checker.importFiles(from: [url])).to(equal(["Broken.pdf: the text could not be read."]))
+        }
+
         it("reads the text of a PDF") {
             let url = writePDF(named: "Guide.pdf", in: folder, text: "The library opens at 9 AM.")
             expect(checker.importFiles(from: [url])).to(beEmpty())
@@ -50,6 +61,18 @@ final class ImportSpec: QuickSpec {
             expect(checker.documents).to(beEmpty())
             expect(problems).to(haveCount(1))
             expect(problems.first).to(contain("Scan.pdf", "no selectable text", "Scan Files"))
+        }
+
+        it("reports a password-protected PDF as such") {
+            let url = writePDF(named: "Locked.pdf", in: folder, text: "Secret.", password: "1234")
+            expect(checker.importFiles(from: [url])).to(equal(["Locked.pdf: the PDF is password-protected."]))
+            expect(checker.documents).to(beEmpty())
+        }
+
+        it("reports a text file with only blank lines and doesn't add it") {
+            let url = write("Blank.txt", Data(" \n\n\t\n".utf8))
+            expect(checker.importFiles(from: [url])).to(equal(["Blank.txt: the file has no text."]))
+            expect(checker.documents).to(beEmpty())
         }
 
         it("reports a file that can't be read and keeps the slot free") {

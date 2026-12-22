@@ -9,8 +9,6 @@ import Foundation
 import Observation
 import PDFKit
 
-import FoundationModels
-
 @MainActor
 @Observable
 class ConsistencyChecker {
@@ -20,15 +18,60 @@ class ConsistencyChecker {
     static let maxDocuments = 3
 
     var documents: [Document] = []
-    var issues: [ConsistencyIssue] = []
+    /// Everything the last check found, also what the user dismissed. Most serious first.
+    private var allFindings: [Finding] = []
     var state: CheckingState = .idle
-    /// Text report of the last completed check, written once when the check finishes.
+    /// How far the check is while `state` is `.analyzing`.
+    private(set) var progress: CheckProgress = .comparing
+    /// Text report of the last completed check. Follows what the user solves and dismisses.
     private(set) var reportURL: URL?
 
+    /// One folder per checker, so two iPad windows don't overwrite each other's report.
+    private let reportFolder = FileManager.default.temporaryDirectory
+        .appendingPathComponent("Report-\(UUID().uuidString)", isDirectory: true)
+
     private var checkTask: Task<Void, Never>?
+    private let finder: any ContradictionFinder
+
+    /// - Parameter finder: `nil` = Apple's on-device model.
+    init(finder: (any ContradictionFinder)? = nil) {
+        self.finder = finder ?? OnDeviceContradictionFinder()
+    }
 
     var canAddMore: Bool { remainingSlots > 0 }
     var remainingSlots: Int { Self.maxDocuments - documents.count }
+
+    // MARK: - Findings
+
+    /// The contradictions the results show, most serious first.
+    var findings: [Finding] { allFindings.filter { $0.status != .dismissed } }
+    var dismissedCount: Int { allFindings.count - findings.count }
+
+    var issues: [ConsistencyIssue] {
+        get { findings.map(\.issue) }
+        set { allFindings = Finding.sorted(newValue) }
+    }
+
+    func toggleSolved(_ id: Finding.ID) {
+        update { finding in
+            guard finding.id == id else { return }
+            finding.status = finding.status == .solved ? .open : .solved
+        }
+    }
+
+    /// Takes a finding that is not a contradiction out of the results and the report.
+    func dismiss(_ id: Finding.ID) {
+        update { if $0.id == id { $0.status = .dismissed } }
+    }
+
+    func restoreDismissed() {
+        update { if $0.status == .dismissed { $0.status = .open } }
+    }
+
+    private func update(_ change: (inout Finding) -> Void) {
+        for index in allFindings.indices { change(&allFindings[index]) }
+        if reportURL != nil { reportURL = writeReportFile() }
+    }
 
     // MARK: - Document Management
 
@@ -41,7 +84,7 @@ class ConsistencyChecker {
         ))
     }
 
-    /// Titles identify documents in the prompt tags, the issue cards' colors and
+    /// Titles identify documents in the prompt tags, the documents' colors and
     /// paragraph lookups, so they must be unique: "Notes.txt" → "Notes 2.txt".
     private func uniqueTitle(for title: String) -> String {
         let existing = Set(documents.map(\.title))
@@ -63,17 +106,19 @@ class ConsistencyChecker {
     }
 
     func clear() {
+        returnToDocuments()
         documents.removeAll()
-        issues.removeAll()
-        reportURL = nil
-        state = .idle
     }
 
     /// Leaves an error or result screen but keeps the loaded documents,
     /// so the user can fix the cause (e.g. enable Apple Intelligence) and run the check again.
+    /// Stops a check that is still running.
     func returnToDocuments() {
-        issues.removeAll()
-        reportURL = nil
+        checkTask?.cancel()
+        checkTask = nil
+        allFindings.removeAll()
+        progress = .comparing
+        deleteReportFile()
         state = .idle
     }
 
@@ -90,12 +135,10 @@ class ConsistencyChecker {
                 overLimit += 1
                 continue
             }
-            if let document = loadDocument(from: url) {
-                addDocument(document)
-            } else if url.pathExtension.lowercased() == "pdf" {
-                problems.append("\(url.lastPathComponent): no selectable text found. For a scanned PDF, use Scan Files instead.")
-            } else {
-                problems.append("\(url.lastPathComponent): the text could not be read.")
+            do {
+                addDocument(try loadDocument(from: url))
+            } catch {
+                problems.append("\(url.lastPathComponent): \(error.message)")
             }
         }
         if overLimit > 0 {
@@ -104,24 +147,40 @@ class ConsistencyChecker {
         return problems
     }
 
-    private func loadDocument(from url: URL) -> Document? {
+    private enum ImportProblem: Error {
+        case unreadable, noText, noTextInPDF, passwordProtected
+
+        var message: String {
+            switch self {
+            case .unreadable:        "the text could not be read."
+            case .noText:            "the file has no text."
+            case .noTextInPDF:       "no selectable text found. For a scanned PDF, use Scan Files instead."
+            case .passwordProtected: "the PDF is password-protected."
+            }
+        }
+    }
+
+    private func loadDocument(from url: URL) throws(ImportProblem) -> Document {
         // Returns false for URLs that need no scoped access; those are still readable.
         let didStartAccess = url.startAccessingSecurityScopedResource()
         defer {
             if didStartAccess { url.stopAccessingSecurityScopedResource() }
         }
 
-        let title = url.lastPathComponent
-        let text: String?
-
+        let content: String
         if url.pathExtension.lowercased() == "pdf" {
-            text = extractTextFromPDF(url: url)
+            guard let pdf = PDFDocument(url: url) else { throw .unreadable }
+            guard !pdf.isLocked else { throw .passwordProtected }
+            guard let text = PDFTextExtractor.text(from: pdf) else { throw .noTextInPDF }
+            content = text
         } else {
-            text = Self.readPlainText(from: url)
+            guard let text = Self.readPlainText(from: url) else { throw .unreadable }
+            content = text
         }
 
-        guard let content = text, !content.isEmpty else { return nil }
-        return Document(id: UUID(), title: title, content: content)
+        let document = Document(id: UUID(), title: url.lastPathComponent, content: content)
+        guard !document.paragraphs.isEmpty else { throw .noText }
+        return document
     }
 
     /// UTF-8 first, then the encoding Foundation detects (e.g. UTF-16 with a BOM),
@@ -131,11 +190,6 @@ class ConsistencyChecker {
         var detected: String.Encoding = .utf8
         if let text = try? String(contentsOf: url, usedEncoding: &detected) { return text }
         return try? String(contentsOf: url, encoding: .windowsCP1252)
-    }
-
-    private func extractTextFromPDF(url: URL) -> String? {
-        guard let pdf = PDFDocument(url: url) else { return nil }
-        return PDFTextExtractor.text(from: pdf)
     }
 
     // MARK: - Chunking
@@ -165,105 +219,121 @@ class ConsistencyChecker {
     func startCheck() {
         guard !documents.isEmpty, state != .analyzing else { return }
         state = .analyzing
-        issues.removeAll()
-        reportURL = nil
+        progress = .comparing
+        allFindings.removeAll()
+        deleteReportFile()
 
-        checkTask = Task {
-            await runCheckWithFoundationModels()
-            checkTask = nil
-        }
+        checkTask = Task { await runCheck() }
     }
 
     /// Stops a running check and returns to the loaded documents.
     func cancelCheck() {
-        checkTask?.cancel()
-        checkTask = nil
         returnToDocuments()
     }
 
-    private func runCheckWithFoundationModels() async {
-        let model = SystemLanguageModel.default
-        switch model.availability {
-        case .available:
-            break
-        case .unavailable(.appleIntelligenceNotEnabled):
-            state = .failed("Please enable Apple Intelligence in Settings → Apple Intelligence & Siri.")
-            return
-        case .unavailable(.deviceNotEligible):
-            state = .failed("This device does not support Apple Intelligence.")
-            return
-        case .unavailable(.modelNotReady):
-            state = .failed("The AI model is still downloading. Please try again later.")
-            return
-        case .unavailable:
-            state = .failed("Apple Intelligence is not available.")
+    /// A cancelled check must not touch the state: by then, a new check can be running.
+    private func runCheck() async {
+        if let failure = finder.unavailable {
+            state = .failed(failure)
             return
         }
 
         let prompt = buildChunkedText()
-        if let overflow = await tokenOverflow(of: prompt, for: model) {
+        let overflow = await finder.tokenOverflow(of: prompt)
+        guard !Task.isCancelled else { return }
+        if let overflow {
             state = .failed(AnalysisErrorMessage.tooLong(byTokens: overflow))
             return
         }
 
-        let session = LanguageModelSession(instructions: Self.instructions)
-
         do {
-            let response = try await session.respond(
-                to: prompt,
-                generating: [ConsistencyIssue].self
-            )
+            let foundIssues = try await confirmed(candidates(from: finder.candidates(in: prompt)))
             guard !Task.isCancelled else { return }
-            complete(with: response.content)
-        } catch is CancellationError {
-            return   // cancelCheck() has already reset the state
+            complete(with: foundIssues)
         } catch {
             guard !Task.isCancelled else { return }
-            state = .failed(AnalysisErrorMessage.message(for: error))
+            state = .failed(AnalysisErrorMessage.failure(for: error))
         }
     }
-
-    /// Tokens kept free for the model's answer: a few issues of roughly 100 tokens each.
-    static let responseTokenReserve = 800
-
-    /// How many tokens the request is over the model's context size, or `nil` if it fits
-    /// (or if counting fails, in which case the model itself decides).
-    private func tokenOverflow(of prompt: String, for model: SystemLanguageModel) async -> Int? {
-        do {
-            let instructionTokens = try await model.tokenCount(for: Instructions(Self.instructions))
-            let promptTokens = try await model.tokenCount(for: prompt)
-            let schemaTokens = try await model.tokenCount(for: [ConsistencyIssue].generationSchema)
-            let needed = instructionTokens + promptTokens + schemaTokens + Self.responseTokenReserve
-            let overflow = needed - model.contextSize
-            return overflow > 0 ? overflow : nil
-        } catch {
-            return nil
-        }
-    }
-
-    static let instructions = """
-        You find factual contradictions in text chunks. Each chunk is tagged \
-        [filename §N] where N is the paragraph number.
-
-        A contradiction: the SAME entity with CONFLICTING facts across chunks.
-
-        Flag: different destinations, dates, prices, rules, or facts about the same thing.
-
-        Do NOT flag:
-        - Different wording saying the same thing
-        - One document having more detail than another
-        - Opinions or subjective descriptions
-        - Information present in one document but absent in another
-
-        sourceDocument/targetDocument: use ONLY the filename (e.g. "File.txt").
-        sourceText/targetText: quote the key conflicting phrase, under 15 words, verbatim.
-        If no contradictions exist, return an empty array.
-        """
 
     private func complete(with foundIssues: [ConsistencyIssue]) {
         issues = foundIssues
         reportURL = writeReportFile()
         state = .completed
+    }
+
+    /// A possible contradiction and the two full paragraphs its quotes come from.
+    private struct Candidate {
+        let issue: ConsistencyIssue
+        let first: String
+        let second: String
+    }
+
+    /// Drops what can't be right without asking the model again: quotes that aren't in the
+    /// named document, a passage compared with itself, and repeated issues.
+    private func candidates(from found: [ConsistencyIssue]) -> [Candidate] {
+        var seen: Set<Set<String>> = []
+        return found.compactMap { issue in
+            var issue = issue
+            issue.sourceDocument = loadedTitle(for: issue.sourceDocument)
+            issue.targetDocument = loadedTitle(for: issue.targetDocument)
+
+            guard let source = passage(issue.sourceText, in: issue.sourceDocument),
+                  let target = passage(issue.targetText, in: issue.targetDocument),
+                  source.quote != target.quote,
+                  seen.insert([source.id, target.id]).inserted
+            else { return nil }
+
+            // Two halves of one paragraph: only the quotes tell them apart.
+            let isSameParagraph = source.paragraph == target.paragraph
+            return Candidate(
+                issue: issue,
+                first: isSameParagraph ? issue.sourceText : source.paragraph,
+                second: isSameParagraph ? issue.targetText : target.paragraph
+            )
+        }
+    }
+
+    private func passage(_ text: String, in title: String) -> (id: String, quote: String, paragraph: String)? {
+        guard let document = documents.first(where: { $0.title == title }),
+              let number = document.paragraphNumber(containing: text) else { return nil }
+        let quote = Document.plain(text).lowercased()
+        return ("\(title) §\(number) \(quote)", quote, document.paragraphs[number - 1])
+    }
+
+    /// Keeps the candidates the model confirms. If it could not judge one and confirmed no
+    /// other, this throws: "no contradictions" would be a false promise then.
+    private func confirmed(_ candidates: [Candidate]) async throws -> [ConsistencyIssue] {
+        var confirmed: [ConsistencyIssue] = []
+        var failure: (any Error)?
+        for (index, candidate) in candidates.enumerated() {
+            try Task.checkCancellation()
+            progress = .confirming(current: index + 1, total: candidates.count)
+            do {
+                if try await finder.isContradiction(candidate.first, candidate.second) {
+                    confirmed.append(candidate.issue)
+                }
+            } catch {
+                failure = error
+            }
+        }
+        if confirmed.isEmpty, let failure { throw failure }
+        return confirmed
+    }
+
+    /// The model sometimes writes "Trip" or "[trip.txt §2]" instead of "trip.txt". Returns the
+    /// title of the document it means, or the name unchanged if that isn't clear.
+    private func loadedTitle(for name: String) -> String {
+        let titles = documents.map(\.title)
+        if titles.contains(name) { return name }
+
+        func stem(_ title: String) -> String { (title as NSString).deletingPathExtension.lowercased() }
+        let bare = name
+            .replacingOccurrences(of: #"\s*§\s*\d+"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]\"'").union(.whitespacesAndNewlines))
+        if let title = titles.first(where: { $0.lowercased() == bare.lowercased() }) { return title }
+        let sameStem = titles.filter { stem($0) == stem(bare) }
+        return sameStem.count == 1 ? sameStem[0] : name
     }
 
     // MARK: - Export
@@ -274,11 +344,12 @@ class ConsistencyChecker {
         report += String(AttributedString(localized: "Found ^[\(issues.count) issue](inflect: true)\n").characters)
         report += String(repeating: "=", count: 40) + "\n\n"
 
-        for (index, issue) in issues.enumerated() {
+        for (index, finding) in findings.enumerated() {
+            let issue = finding.issue
             let srcP = locateParagraph(quote: issue.sourceText, inDocument: issue.sourceDocument)
             let tgtP = locateParagraph(quote: issue.targetText, inDocument: issue.targetDocument)
 
-            report += "Issue #\(index + 1) [\(issue.severity.label)]\n"
+            report += "Issue #\(index + 1) [\(issue.severity.label)]\(finding.status == .solved ? " (solved)" : "")\n"
             report += issue.rationale + "\n\n"
             report += "  \(issue.sourceDocument)"
             if srcP > 0 { report += " (Paragraph \(srcP))" }
@@ -295,12 +366,19 @@ class ConsistencyChecker {
 
     private func writeReportFile() -> URL? {
         let text = exportAsText()
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ContextGuard_Report.txt")
+        let url = reportFolder.appendingPathComponent("ContextGuard_Report.txt")
         do {
+            try FileManager.default.createDirectory(at: reportFolder, withIntermediateDirectories: true)
             try text.write(to: url, atomically: true, encoding: .utf8)
             return url
         } catch {
             return nil
         }
+    }
+
+    private func deleteReportFile() {
+        guard reportURL != nil else { return }
+        reportURL = nil
+        try? FileManager.default.removeItem(at: reportFolder)
     }
 }

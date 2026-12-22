@@ -7,6 +7,7 @@
 
 import SwiftUI
 import FoundationModels
+import VisionKit
 
 struct HomeView: View {
     var checker: ConsistencyChecker
@@ -15,16 +16,20 @@ struct HomeView: View {
     @Binding var showDemo: Bool
 
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var previewDocument: Document? = nil
     @State private var useGridView: Bool = false
     @State private var showClearConfirmation = false
+    @State private var showAbout = false
     /// Measured height of the document list's content, so the non-scrolling list
     /// grows with Dynamic Type and long titles instead of clipping rows.
     @State private var listContentHeight: CGFloat?
+    /// Visible height of the scroll view.
+    @State private var viewportHeight: CGFloat?
     #if DEBUG
-    @State private var versionTaps = 0
-    @State private var lastVersionTap = Date.distantPast
+    /// Set in About. The debug menu can only open once About is closed.
+    @State private var opensDebugMenu = false
     #endif
 
     private var layout: AppLayout { AppLayout.current(for: sizeClass) }
@@ -36,32 +41,42 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: layout.sectionSpacing) {
                 headerSection
+                availabilityNotice
 
+                // On iPhone, the check button follows the list, so it is visible without scrolling.
                 if !checker.documents.isEmpty {
                     loadedDocumentsSection
-                }
-
-                // Token limit disclaimer — shown when documents are loaded
-                if !checker.documents.isEmpty {
-                    tokenLimitDisclaimer
+                    if isCompact { runCheckButton }
                 }
 
                 actionButtonsSection
 
-                if !checker.documents.isEmpty {
+                if !checker.documents.isEmpty && !isCompact {
                     runCheckButton
                 }
 
-                Divider()
-                    .padding(.horizontal, layout.horizontalPadding)
+                demoCard
 
-                demoSection
+                Spacer(minLength: 0)
                 footerSection
             }
             .padding(.vertical, layout.sectionSpacing)
+            // At least as tall as the screen, so the footer sits at the bottom of an empty Home.
+            .frame(minHeight: viewportHeight)
         }
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.height
+        } action: { viewportHeight = $0 }
         .sheet(item: $previewDocument) { doc in
             DocumentSheet(model: .init(document: doc)) { previewDocument = nil }
+        }
+        .sheet(isPresented: $showAbout, onDismiss: openDebugMenuIfRequested) {
+            AboutView {
+                #if DEBUG
+                opensDebugMenu = true
+                #endif
+                showAbout = false
+            }
         }
         .alert("Clear All Documents?", isPresented: $showClearConfirmation) {
             Button("Clear All", role: .destructive) {
@@ -84,6 +99,23 @@ struct HomeView: View {
             size: .screen
         ))
         .padding(.horizontal, layout.horizontalPadding)
+    }
+
+    // MARK: - Apple Intelligence Status
+
+    /// Shown only while the AI check can't run, so users know before they import documents.
+    @ViewBuilder
+    private var availabilityNotice: some View {
+        if let failure = AnalysisErrorMessage.failure(for: SystemLanguageModel.default.availability) {
+            InfoCard(model: .init(
+                symbol: CTXSymbol.warning,
+                tint: .orange,
+                title: "AI Check Not Available",
+                paragraphs: [.detail("\(failure.message) You can still try the Interactive Demo.")],
+                style: .compact
+            ))
+            .padding(.horizontal, layout.horizontalPadding)
+        }
     }
 
     // MARK: - Loaded Documents
@@ -199,30 +231,16 @@ struct HomeView: View {
         .padding(.vertical, CTXSpacing.s2)
     }
 
-    // MARK: - Token Limit Disclaimer
-
-    /// The model's real context size: 4,096 on iOS 26, reported by the system on iOS 27.
-    private var contextTokens: Int { SystemLanguageModel.default.contextSize }
-    private var contextWords: Int { contextTokens * 3 / 4 / 100 * 100 }
-
-    private var tokenLimitDisclaimer: some View {
-        InfoCard(model: .init(
-            symbol: CTXSymbol.info,
-            tint: .blue,
-            paragraphs: [.detail("The on-device AI reads about **\(contextTokens.formatted()) tokens** (~\(contextWords.formatted()) words) at once, including its instructions and answer. Imports are limited to **\(ConsistencyChecker.maxDocuments) files** of 1–3 pages each. If the text is too long, the check stops and tells you how much to remove.")],
-            style: .compact
-        ))
-        .padding(.horizontal, layout.horizontalPadding)
-    }
-
     // MARK: - Action Buttons
 
     private var actionButtonsSection: some View {
         Group {
-            if isCompact {
+            // Half an iPhone's width is too narrow for the accessibility text sizes.
+            if isCompact && dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: layout.cardSpacing) { actionCards }
             } else {
                 HStack(spacing: layout.cardSpacing) { actionCards }
+                    .fixedSize(horizontal: false, vertical: true)   // both as tall as the taller one
             }
         }
         .padding(.horizontal, layout.horizontalPadding)
@@ -231,6 +249,8 @@ struct HomeView: View {
     @ViewBuilder
     private var actionCards: some View {
         let limitText = "Limit reached (\(ConsistencyChecker.maxDocuments) docs)"
+        // False without a document camera, e.g. when the iPad app runs on a Mac.
+        let canScan = VNDocumentCameraViewController.isSupported
 
         ActionCard(model: .init(
             symbol: CTXSymbol.importFiles,
@@ -243,9 +263,9 @@ struct HomeView: View {
         ActionCard(model: .init(
             symbol: CTXSymbol.scan,
             title: "Scan Files",
-            subtitle: checker.canAddMore ? "Use iPhone/iPad camera" : limitText,
+            subtitle: !canScan ? "Not available on this device" : checker.canAddMore ? "Use iPhone/iPad camera" : limitText,
             tint: .green,
-            isEnabled: checker.canAddMore
+            isEnabled: canScan && checker.canAddMore
         )) { showScanner = true }
     }
 
@@ -260,89 +280,39 @@ struct HomeView: View {
 
     // MARK: - Demo
 
-    private var demoSection: some View {
-        VStack(spacing: CTXSpacing.s3) {
-            Text("First time? Try it out:")
-                .font(CTXFont.subheadline)
-                .foregroundStyle(CTXColor.textSecondary)
-
-            SecondaryButton(model: .init(title: "Interactive Demo", symbol: CTXSymbol.play, style: .highlighted)) {
-                showDemo = true
-            }
-        }
+    private var demoCard: some View {
+        ActionRow(model: .init(
+            symbol: CTXSymbol.play,
+            title: "Interactive Demo",
+            subtitle: "See a check with sample documents",
+            tint: .orange
+        )) { showDemo = true }
+        .padding(.horizontal, layout.horizontalPadding)
     }
 
     // MARK: - Footer
 
     private var footerSection: some View {
-        VStack(spacing: CTXSpacing.s4) {
-            Divider()
-                .padding(.horizontal, layout.horizontalPadding)
-
-            VStack(spacing: CTXSpacing.s2) {
-                Text("Created by Mikhail Khinevich")
-                    .font(CTXFont.footnoteMedium)
-                    .foregroundStyle(CTXColor.textSecondary)
-
-                HStack(spacing: CTXSpacing.s4) {
-                    Link(destination: URL(string: "https://www.linkedin.com/in/mikhail-khinevich-a56399219/")!) {
-                        Label("LinkedIn", systemImage: CTXSymbol.person)
-                    }
-                    Link(destination: URL(string: "https://github.com/khinevich")!) {
-                        Label("GitHub", systemImage: CTXSymbol.code)
-                    }
-                }
+        VStack(spacing: 0) {
+            Text(AIDisclaimerView.summary)
                 .font(CTXFont.footnote)
-                .tint(CTXColor.accent)
+                .foregroundStyle(CTXColor.textSecondary)
+                .multilineTextAlignment(.center)
+
+            InfoButton(model: .init(symbol: CTXSymbol.info, title: "About Context Guard", tint: .blue)) {
+                showAbout = true
             }
-
-            Divider()
-                .padding(.horizontal, layout.horizontalPadding)
-
-            InfoCard(model: .init(
-                symbol: CTXSymbol.warning,
-                tint: .gray,
-                paragraphs: [.detail("**AI Disclaimer.** Results are generated by an on-device Large Language Model and may contain inaccuracies or hallucinations. Always verify findings independently before acting on them. This tool is intended as a verification aid only and does not constitute legal, editorial, or factual authority. In accordance with the EU AI Act (Regulation (EU) 2024/1689), users are informed that AI-assisted output requires human oversight.")],
-                style: .plain
-            ))
-            .padding(.horizontal, layout.horizontalPadding)
-
-            versionRow
-                .padding(.bottom, CTXSpacing.s2)
         }
+        .padding(.horizontal, layout.horizontalPadding)
     }
 
-    // MARK: - Version
-
-    /// "Version 2.0 (2)", read from the bundle. In Debug builds, five taps open the debug menu.
-    private var versionRow: some View {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-
-        return Text("Version \(version) (\(build))")
-            .font(CTXFont.caption)
-            .foregroundStyle(CTXColor.textTertiary)
-            .frame(minWidth: CTXSize.tap, minHeight: CTXSize.tap)
-            .contentShape(Rectangle())
-            #if DEBUG
-            .onTapGesture(perform: countVersionTap)
-            #endif
-            .accessibilityLabel("Version \(version), build \(build)")
+    private func openDebugMenuIfRequested() {
+        #if DEBUG
+        guard opensDebugMenu else { return }
+        opensDebugMenu = false
+        NotificationCenter.default.post(name: .openDebugMenu, object: nil)
+        #endif
     }
-
-    #if DEBUG
-    /// Five taps, each within a second of the last, open the debug menu.
-    private func countVersionTap() {
-        let now = Date.now
-        versionTaps = now.timeIntervalSince(lastVersionTap) < 1 ? versionTaps + 1 : 1
-        lastVersionTap = now
-        if versionTaps >= 5 {
-            versionTaps = 0
-            NotificationCenter.default.post(name: .openDebugMenu, object: nil)
-        }
-    }
-    #endif
 }
 
 // MARK: - Previews

@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Welcome Step
 
 struct IntroductionWelcomeView: View {
-    private static let paperURL = URL(string: "https://www.sciencedirect.com/science/article/pii/S2666920X25001778")!
+    private static let paperURL = URL(string: "https://dl.acm.org/doi/10.1145/3769994.3770042")!
 
     @Environment(\.openURL) private var openURL
 
@@ -62,9 +62,10 @@ struct IntroductionWelcomeView: View {
                 ]
             ))
 
-            Text("Let's walk through three examples.")
+            Text("Let's walk through three examples. They use sample documents and prepared results.")
                 .font(CTXFont.subheadline)
                 .foregroundStyle(CTXColor.textSecondary)
+                .multilineTextAlignment(.center)
                 .padding(.top, CTXSpacing.s2)
         }
     }
@@ -87,7 +88,7 @@ struct IntroductionDocumentStepView: View {
         VStack(spacing: CTXSpacing.s5) {
             Label(title, systemImage: symbol)
                 .font(CTXFont.headline)
-                .foregroundStyle(tint.color)
+                .foregroundStyle(tint.text)
 
             Text(ctxMarkdown: description)
                 .font(CTXFont.subheadline)
@@ -113,15 +114,36 @@ struct IntroductionDocumentStepView: View {
 // MARK: - Results Step
 
 struct IntroductionResultsView: View {
-    let documents: [Document]
-    var description: String?
-    let issues: [ConsistencyIssue]
-    /// Shown before the issue cards, so users know what they are looking at.
-    var explanation: InfoCard.Model?
+    private let documents: [Document]
+    private let description: String?
+    /// Shown before the results, so users know what they are looking at.
+    private let explanation: InfoCard.Model?
+
+    /// State, because every `Finding` gets its own id when it is made.
+    @State private var findings: [Finding]
+    @State private var selected: Finding?
+    @State private var isDetailShown = false
+
+    init(
+        documents: [Document],
+        description: String? = nil,
+        issues: [ConsistencyIssue],
+        explanation: InfoCard.Model? = nil
+    ) {
+        self.documents = documents
+        self.description = description
+        self.explanation = explanation
+        _findings = State(initialValue: Finding.sorted(issues))
+    }
 
     var body: some View {
         VStack(spacing: CTXSpacing.s5) {
-            ResultBanner(model: .init(issueCount: issues.count, documentCount: documents.count))
+            InfoCard(model: .init(
+                symbol: CTXSymbol.info,
+                tint: .gray,
+                paragraphs: [.detail("**Sample result.** Prepared for this demo to show what a check looks like. The on-device AI did not run.")],
+                style: .compact
+            ))
 
             if let description {
                 Text(ctxMarkdown: description)
@@ -134,12 +156,16 @@ struct IntroductionResultsView: View {
                 InfoCard(model: explanation)
             }
 
-            if issues.isEmpty {
-                StatusMessage(model: .allClear("No contradictions were detected. The library guide is internally consistent — all its facts align."))
+            if findings.isEmpty {
+                StatusMessage(model: .noContradictions(in: documents))
             } else {
-                IssueList(issues: issues, documents: documents)
+                IssueList(findings: findings, documents: documents) {
+                    selected = $0
+                    isDetailShown = true
+                }
             }
         }
+        .issueSheet(isPresented: $isDetailShown, findings: findings, documents: documents, selected: $selected)
     }
 }
 
@@ -192,7 +218,7 @@ struct IntroductionTipsView: View {
                 symbol: CTXSymbol.magic,
                 tint: .purple,
                 title: "Apple Intelligence Required",
-                paragraphs: [.detail("To run the AI consistency check, enable Apple Intelligence in your device settings: **Settings → Apple Intelligence & Siri**. The app requires an iPhone 15 Pro / iPad with M-series chip or newer.")]
+                paragraphs: [.detail("To run the AI consistency check, enable Apple Intelligence in your device settings: **Settings → Apple Intelligence & Siri**. The app requires an iPhone 15 Pro, an iPhone 16 or newer, or an iPad with an A17 Pro or M-series chip or newer.")]
             ))
 
             InfoCard(model: .init(

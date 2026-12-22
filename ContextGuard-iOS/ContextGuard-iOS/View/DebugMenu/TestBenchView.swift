@@ -136,15 +136,15 @@ struct TestBenchCaseView: View {
             case .idle:
                 documentsView
             case .analyzing:
-                AnalysisProgress(model: .init(documents: checker.documents, canCancel: true)) {
+                AnalysisProgress(model: .init(documents: checker.documents, progress: checker.progress)) {
                     withAnimation { checker.cancelCheck() }
                 }
                 .padding(.horizontal, CTXSpacing.s6)
                 .frame(maxHeight: .infinity)
             case .completed:
-                TestBenchResultsView(benchCase: benchCase, issues: checker.issues, documents: checker.documents)
-            case .failed(let message):
-                StatusMessage(model: .failure(message)) {
+                TestBenchResultsView(benchCase: benchCase, findings: checker.findings, documents: checker.documents)
+            case .failed(let failure):
+                StatusMessage(model: .failure(failure)) {
                     withAnimation { checker.returnToDocuments() }
                 }
                 .padding(.horizontal, CTXSpacing.s8)
@@ -222,20 +222,21 @@ struct TestBenchCaseView: View {
 /// and a verdict above each finding.
 struct TestBenchResultsView: View {
     let benchCase: TestBenchCase
-    let issues: [ConsistencyIssue]
+    let findings: [Finding]
     let documents: [Document]
 
-    @State private var collapsed: Set<Int> = []
+    @State private var selected: Finding?
+    @State private var isDetailShown = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var layout: AppLayout { AppLayout.current(for: sizeClass) }
+    private var issues: [ConsistencyIssue] { findings.map(\.issue) }
     private var score: TestBenchScore { TestBenchScore(issues: issues, benchCase: benchCase, documents: documents) }
 
     var body: some View {
         let score = score
         ScrollView {
             VStack(alignment: .leading, spacing: CTXSpacing.s6) {
-                ResultBanner(model: .init(issueCount: issues.count, documentCount: documents.count))
                 InfoCard(model: scorecard(score))
 
                 if !benchCase.issues.isEmpty {
@@ -249,19 +250,15 @@ struct TestBenchResultsView: View {
 
                 if !issues.isEmpty {
                     sectionHeader("Findings")
-                    ForEach(Array(issues.enumerated()), id: \.offset) { index, issue in
+                    ForEach(Array(findings.enumerated()), id: \.element.id) { index, finding in
                         VStack(alignment: .leading, spacing: CTXSpacing.s2) {
-                            verdictLabel(score.verdicts[index])
-                            IssueCard(model: .init(
-                                issue: issue,
-                                number: index + 1,
-                                documents: documents,
-                                isExpanded: !collapsed.contains(index)
-                            )) {
-                                withAnimation(.easeInOut(duration: 0.25)) {
-                                    collapsed.formSymmetricDifference([index])
-                                }
+                            verdictLabel(score.verdicts[index], number: index + 1)
+                            SeverityBadge(model: .init(severity: finding.issue.severity))
+                            IssueRow(model: .init(finding: finding, documents: documents)) {
+                                selected = finding
+                                isDetailShown = true
                             }
+                            .ctxCard()
                         }
                     }
                 }
@@ -269,6 +266,7 @@ struct TestBenchResultsView: View {
             .padding(.vertical, CTXSpacing.s6)
             .padding(.horizontal, layout.horizontalPadding)
         }
+        .issueSheet(isPresented: $isDetailShown, findings: findings, documents: documents, selected: $selected)
     }
 
     // MARK: - Scorecard
@@ -330,9 +328,9 @@ struct TestBenchResultsView: View {
                     .foregroundStyle(CTXColor.textSecondary)
                 Text(issue.summary)
                     .font(CTXFont.subheadline)
-                Text(number.map { "Found as issue #\($0)" } ?? "Missed")
+                Text(number.map { "Found as #\($0)" } ?? "Missed")
                     .font(CTXFont.captionBold)
-                    .foregroundStyle(number == nil ? CTXTint.red.color : CTXTint.green.color)
+                    .foregroundStyle(number == nil ? CTXTint.red.text : CTXTint.green.text)
             }
             Spacer(minLength: 0)
         }
@@ -342,7 +340,7 @@ struct TestBenchResultsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func verdictLabel(_ verdict: TestBenchScore.Verdict) -> some View {
+    private func verdictLabel(_ verdict: TestBenchScore.Verdict, number: Int) -> some View {
         let (symbol, tint, text): (String, CTXTint, String) = switch verdict {
         case .match(let issue): ("checkmark.circle.fill", .green, "Matches \(issue.id) (expected \(issue.expectedSeverity))")
         case .duplicate(let issue): ("doc.on.doc.fill", .orange, "Duplicate of \(issue.id)")
@@ -351,9 +349,9 @@ struct TestBenchResultsView: View {
         case .trap(let note): ("xmark.octagon.fill", .red, "False positive: trap \(note.id). \(note.summary)")
         case .unexpected: ("questionmark.circle.fill", .gray, "Not in the answer key. Check by hand")
         }
-        return Label(text, systemImage: symbol)
+        return Label("#\(number) · \(text)", systemImage: symbol)
             .font(CTXFont.subheadlineMedium)
-            .foregroundStyle(tint.color)
+            .foregroundStyle(tint.text)
     }
 }
 

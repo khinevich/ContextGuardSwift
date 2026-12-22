@@ -15,12 +15,11 @@ enum CTXSymbol {
     static let grid = "square.grid.2x2"
     static let tap = "hand.tap"
 
-    static let issue = "exclamationmark"
-    static let issuesFound = "exclamationmark.triangle.fill"
-    static let noIssues = "checkmark.shield.fill"
-    static let allClear = "party.popper.fill"
+    static let warningFilled = "exclamationmark.triangle.fill"
+    static let nothingFound = "text.magnifyingglass"
     static let error = "exclamationmark.circle.fill"
     static let done = "checkmark.circle.fill"
+    static let stepWaiting = "circle"
     static let verified = "checkmark.seal.fill"
     static let info = "info.circle.fill"
     static let warning = "exclamationmark.triangle"
@@ -35,8 +34,12 @@ enum CTXSymbol {
     static let person = "person.crop.circle"
     static let code = "chevron.left.forwardslash.chevron.right"
 
+    static let settings = "gear"
+    /// A link that leaves the app.
+    static let external = "arrow.up.right"
+
     static let back = "chevron.left"
     static let next = "chevron.right"
-    static let versusVertical = "arrow.up.arrow.down"
-    static let versusHorizontal = "arrow.left.arrow.right"
+    static let previousIssue = "chevron.up"
+    static let nextIssue = "chevron.down"
 }

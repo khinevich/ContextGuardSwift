@@ -8,7 +8,7 @@ extension DocumentRow {
         var detail: String
         /// Start of the text: on the page thumbnail and in the third line, both only on iPad.
         var pageText: String
-        /// The document's color, the same as in the issue cards; `nil` = neutral.
+        /// The document's color, the same as in the results; `nil` = neutral.
         var tint: CTXTint?
     }
 }

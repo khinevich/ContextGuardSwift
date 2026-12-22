@@ -33,7 +33,7 @@ Grounded in:
 - **Mayer's Coherence Principle**: Extraneous information and contradictions increase cognitive load and reduce learning effectiveness.
 - **Biggs' Constructive Alignment**: Educational materials must be internally consistent to support intended learning outcomes.
 
-This definition and approach come from the research paper **"LLM-Based Multi-Artifact Consistency Verification for Programming Exercise Quality Assurance"** [(Dietrich et al., Koli Calling 2025)](https://www.sciencedirect.com/science/article/pii/S2666920X25001778) and my Bachelor thesis implementation of this research. This project adapts it from programming exercise artifacts to general natural language documents.
+This definition and approach come from the research paper **"LLM-Based Multi-Artifact Consistency Verification for Programming Exercise Quality Assurance"** [(Dietrich et al., Koli Calling 2025)](https://dl.acm.org/doi/10.1145/3769994.3770042) and my Bachelor thesis implementation of this research. This project adapts it from programming exercise artifacts to general natural language documents.
 
 ## Sustainability & Social Impact
 

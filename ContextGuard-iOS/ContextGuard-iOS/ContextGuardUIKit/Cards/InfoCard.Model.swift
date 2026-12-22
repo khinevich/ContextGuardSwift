@@ -20,10 +20,8 @@ extension InfoCard {
         enum Style: Equatable {
             /// Explanations in the demo.
             case card
-            /// Less padding and smaller text: note below the loaded documents.
+            /// Less padding and smaller text: notice on Home when the AI isn't available.
             case compact
-            /// Like `compact`, without a background: AI disclaimer.
-            case plain
         }
     }
 }
@@ -45,10 +43,6 @@ extension InfoCard.Model {
     static let previewCompact = Self(
         symbol: CTXSymbol.info, tint: .blue,
         paragraphs: [.detail("Imports are limited to **3 files** of 1–3 pages each.")], style: .compact
-    )
-    static let previewPlain = Self(
-        symbol: CTXSymbol.warning, tint: .gray,
-        paragraphs: [.detail("**AI Disclaimer.** Results may contain inaccuracies. Always verify findings independently.")], style: .plain
     )
 }
 #endif

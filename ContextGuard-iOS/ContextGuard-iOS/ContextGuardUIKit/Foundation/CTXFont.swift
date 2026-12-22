@@ -4,10 +4,8 @@ import SwiftUI
 enum CTXFont {
     /// Name of the app on Home.
     static let largeTitle = Font.largeTitle.bold()
-    /// Result banner, titles of demo steps.
+    /// Titles of results, status and progress screens, and demo steps.
     static let title2 = Font.title2.bold()
-    /// Status and progress screens.
-    static let title2Medium = Font.title2.weight(.medium)
     /// Symbol on a tinted `IconTile`.
     static let title3 = Font.title3
     /// Section titles, action cards, large buttons.
@@ -15,10 +13,8 @@ enum CTXFont {
     static let body = Font.body
     /// Document name on iPad.
     static let bodyMedium = Font.body.weight(.medium)
-    /// Quotes and suggested fixes.
-    static let callout = Font.callout
     static let subheadline = Font.subheadline
-    /// Document name on iPhone, issue number.
+    /// Document name on iPhone, highlighted quote.
     static let subheadlineMedium = Font.subheadline.weight(.medium)
     /// Titles inside cards.
     static let subheadlineSemibold = Font.subheadline.weight(.semibold)

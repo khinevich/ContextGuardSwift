@@ -8,17 +8,20 @@ struct StatusMessage: View {
 
     var body: some View {
         VStack(spacing: CTXSpacing.s4) {
-            Image(systemName: model.style == .success ? CTXSymbol.allClear : CTXSymbol.error)
+            Image(systemName: model.style == .success ? CTXSymbol.nothingFound : CTXSymbol.error)
                 .font(CTXFont.symbol(CTXSize.statusSymbol))
                 .foregroundStyle(model.style == .success ? CTXTint.green.color : CTXTint.red.color)
                 .accessibilityHidden(true)
             Text(model.title)
-                .font(CTXFont.title2Medium)
+                .font(CTXFont.title2)
                 .foregroundStyle(CTXColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(model.message)
                 .font(CTXFont.body)
                 .foregroundStyle(CTXColor.textSecondary)
+            if let legend = model.legend {
+                DocumentLegend(model: legend)
+            }
             if let actionTitle = model.actionTitle {
                 SecondaryButton(model: .init(title: actionTitle), action: onAction)
             }

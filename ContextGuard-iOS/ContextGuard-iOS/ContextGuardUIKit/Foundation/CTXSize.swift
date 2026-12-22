@@ -15,8 +15,16 @@ enum CTXSize {
     static let actionCardPadding: CGFloat = 28
     /// 32: symbol of an `ActionCard`.
     static let actionSymbol: CGFloat = 32
-    /// 36: symbol of a `ResultBanner`.
-    static let bannerSymbol: CGFloat = 36
+    /// 3: colored line before a quote.
+    static let quoteBar: CGFloat = 3
+    /// 8: colored dot before a document name.
+    static let legendDot: CGFloat = 8
+    /// 420: widest card with the steps of a check.
+    static let stepsWidth: CGFloat = 420
+    /// 340: list next to the open contradiction on iPad.
+    static let resultsList: CGFloat = 340
+    /// 280: narrowest passage before the two move below each other.
+    static let passageWidth: CGFloat = 280
     /// 40: symbol of the Home header on iPhone.
     static let heroSymbolCompact: CGFloat = 40
     /// 48: symbol of a `StatusMessage`.

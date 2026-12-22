@@ -1,31 +1,15 @@
 import SwiftUI
 
-/// Heading with a text on a tinted surface. Used three times in an `IssueCard`: both quotes and the fix.
+/// A paragraph of a document with the contradicting words highlighted in the document's color.
 struct PassageBlock: View {
     let model: Model
 
     var body: some View {
         VStack(alignment: .leading, spacing: CTXSpacing.s2) {
-            heading
-            passage
-                .font(CTXFont.callout)
-                .foregroundStyle(CTXColor.textPrimary)
-                .padding(CTXSpacing.s3)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .ctxTintedSurface(tint)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenText)
-    }
-
-    @ViewBuilder
-    private var heading: some View {
-        switch model.style {
-        case .quote:
             HStack(alignment: .firstTextBaseline, spacing: CTXSpacing.s2) {
-                Text(model.heading)
+                Text(model.document)
                     .font(CTXFont.subheadlineSemibold)
-                    .foregroundStyle(tint.color)
+                    .foregroundStyle(model.tint.text)
                 if let paragraph = model.paragraph {
                     Text("¶ \(paragraph)")
                         .font(CTXFont.caption)
@@ -34,33 +18,31 @@ struct PassageBlock: View {
                         .fixedSize()
                 }
             }
-        case .suggestion:
-            Label(model.heading, systemImage: CTXSymbol.suggestion)
-                .font(CTXFont.captionBold)
-                .foregroundStyle(tint.color)
+            Text(passage)
+                .font(CTXFont.subheadline)
+                .foregroundStyle(CTXColor.textSecondary)
+                .padding(CTXSpacing.s3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .ctxCard(radius: CTXRadius.md)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spokenText)
     }
 
-    private var passage: Text {
-        switch model.style {
-        case .quote: Text(verbatim: "\"\(model.text)\"").italic()
-        case .suggestion: Text(model.text)
-        }
+    private var passage: AttributedString {
+        var quote = AttributedString(model.quote)
+        quote.foregroundColor = CTXColor.textPrimary
+        quote.backgroundColor = model.tint.color.opacity(CTXOpacity.highlight)
+        quote.font = CTXFont.subheadlineMedium
+        return AttributedString(model.before) + quote + AttributedString(model.after)
     }
 
-    private var tint: CTXTint {
-        switch model.style {
-        case .quote(let tint): tint
-        case .suggestion: .green
-        }
-    }
-
+    /// Says the quote first, because VoiceOver can't show which words are highlighted.
     private var spokenText: String {
-        if let paragraph = model.paragraph {
-            "\(model.heading), paragraph \(paragraph): \(model.text)"
-        } else {
-            "\(model.heading): \(model.text)"
-        }
+        guard let paragraph = model.paragraph else { return "\(model.document): \(model.quote)" }
+        let start = "\(model.document), paragraph \(paragraph): \(model.quote)."
+        guard !model.before.isEmpty || !model.after.isEmpty else { return start }
+        return "\(start) Full paragraph: \(model.before)\(model.quote)\(model.after)"
     }
 }
 
@@ -68,8 +50,8 @@ struct PassageBlock: View {
 #Preview("PassageBlock") {
     VStack(spacing: CTXSpacing.s5) {
         PassageBlock(model: .previewQuote)
+        PassageBlock(model: .previewOtherQuote)
         PassageBlock(model: .previewNoParagraph)
-        PassageBlock(model: .previewSuggestion)
     }
     .padding(CTXSpacing.s5)
 }

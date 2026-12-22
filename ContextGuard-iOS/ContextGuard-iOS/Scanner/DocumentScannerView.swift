@@ -12,7 +12,8 @@ import VisionKit
 struct DocumentScannerView: UIViewControllerRepresentable {
     var onScan: ([CGImage]) -> Void
     var onCancel: () -> Void
-    
+    var onError: (any Error) -> Void
+
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let scanner = VNDocumentCameraViewController()
         scanner.delegate = context.coordinator
@@ -22,17 +23,23 @@ struct DocumentScannerView: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: VNDocumentCameraViewController, context: Context) {}
     
     func makeCoordinator() -> Coordinator {
-        Coordinator(onScan: onScan, onCancel: onCancel)
+        Coordinator(onScan: onScan, onCancel: onCancel, onError: onError)
     }
     
     @MainActor
     class Coordinator: NSObject, @MainActor VNDocumentCameraViewControllerDelegate {
         let onScan: ([CGImage]) -> Void
         let onCancel: () -> Void
+        let onError: (any Error) -> Void
         
-        init(onScan: @escaping ([CGImage]) -> Void, onCancel: @escaping () -> Void) {
+        init(
+            onScan: @escaping ([CGImage]) -> Void,
+            onCancel: @escaping () -> Void,
+            onError: @escaping (any Error) -> Void
+        ) {
             self.onScan = onScan
             self.onCancel = onCancel
+            self.onError = onError
         }
         
         /// Hands the page images back; OCR happens in `TextRecognizer`, off the main actor.
@@ -46,7 +53,7 @@ struct DocumentScannerView: UIViewControllerRepresentable {
         }
         
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            onCancel()
+            onError(error)
         }
     }
 }

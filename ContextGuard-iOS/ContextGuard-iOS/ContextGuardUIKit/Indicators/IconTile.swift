@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Symbol on a small rounded square. Used in `IssueCard` and `TipRow`.
+/// Symbol on a small rounded square. Used in `ActionRow` and `TipRow`.
 struct IconTile: View {
     let model: Model
 
