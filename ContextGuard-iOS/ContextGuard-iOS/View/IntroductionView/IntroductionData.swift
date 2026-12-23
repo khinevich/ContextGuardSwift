@@ -11,56 +11,34 @@ import SwiftUI
 
 enum DemoStep: Int, CaseIterable {
     case welcome
-    case twoDocs
-    case twoDocsAnalyzing
-    case twoDocsResults
-    case singleDoc
-    case singleDocAnalyzing
-    case singleDocResults
-    case libraryDoc
-    case libraryDocAnalyzing
-    case libraryDocResults
-    case tips
+    case puzzle
+    case compare
+    case examples
+    case yourTurn
 
     var title: String {
         switch self {
-        case .welcome:              return "Welcome"
-        case .twoDocs:              return "Multi-Document Check"
-        case .twoDocsAnalyzing:     return "Analyzing..."
-        case .twoDocsResults:       return "Contradictions Found"
-        case .singleDoc:            return "Single-Document Check"
-        case .singleDocAnalyzing:   return "Analyzing..."
-        case .singleDocResults:     return "Internal Contradictions"
-        case .libraryDoc:           return "Clean Document"
-        case .libraryDocAnalyzing:  return "Analyzing..."
-        case .libraryDocResults:    return "All Clear"
-        case .tips:                 return "You're Ready"
+        case .welcome:  "Welcome"
+        case .puzzle:   "Find the Contradictions"
+        case .compare:  "Compare"
+        case .examples: "Two More Examples"
+        case .yourTurn: "Your Turn"
         }
     }
 
-    var isAnalyzing: Bool {
-        self == .twoDocsAnalyzing || self == .singleDocAnalyzing || self == .libraryDocAnalyzing
-    }
-
-    var previousStep: DemoStep? {
+    /// Title and symbol of the button that leads to the next step.
+    var nextTitle: String {
         switch self {
-        case .welcome:              return nil
-        case .twoDocs:              return .welcome
-        case .twoDocsAnalyzing:     return .twoDocs
-        case .twoDocsResults:       return .twoDocs
-        case .singleDoc:            return .twoDocsResults
-        case .singleDocAnalyzing:   return .singleDoc
-        case .singleDocResults:     return .singleDoc
-        case .libraryDoc:           return .singleDocResults
-        case .libraryDocAnalyzing:  return .libraryDoc
-        case .libraryDocResults:    return .libraryDoc
-        case .tips:                 return .libraryDocResults
+        case .welcome: "Start"
+        case .puzzle:  "Show Sample Result"
+        default:       "Next"
         }
     }
 
-    var nextStep: DemoStep? {
-        DemoStep(rawValue: rawValue + 1)
-    }
+    var nextSymbol: String { self == .puzzle ? CTXSymbol.check : CTXSymbol.next }
+
+    var previous: DemoStep? { DemoStep(rawValue: rawValue - 1) }
+    var next: DemoStep? { DemoStep(rawValue: rawValue + 1) }
 }
 
 // MARK: - Demo Data
@@ -88,6 +66,8 @@ enum DemoData {
         title: "DemoTeacherTripUpdate.txt",
         content: loadTextResource("DemoTeacherTripUpdate") ?? teacherFallback
     )
+
+    static let letters = [tripDoc, teacherDoc]
 
     static let twoDocIssues: [ConsistencyIssue] = [
         ConsistencyIssue(

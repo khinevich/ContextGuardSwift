@@ -10,6 +10,8 @@ struct ContentView: View {
     /// can't be shown while it is still closing.
     @State private var scanResult: Result<[CGImage], any Error>?
     @State private var showDemo = false
+    /// What to open once the demo is closed.
+    @State private var demoExit: DemoFlowView.Exit?
 
     /// Files that were not imported (over the limit or unreadable), shown in one alert.
     @State private var importProblems: [String] = []
@@ -97,8 +99,11 @@ struct ContentView: View {
             )
         }
         // MARK: - Demo
-        .fullScreenCover(isPresented: $showDemo) {
-            DemoFlowView()
+        .fullScreenCover(isPresented: $showDemo, onDismiss: handleDemoExit) {
+            DemoFlowView(canAddMore: checker.canAddMore) { exit in
+                demoExit = exit
+                showDemo = false
+            }
         }
         // The scan needs a free slot when it is done, so nothing else can be started meanwhile.
         .disabled(isReadingScan)
@@ -123,6 +128,15 @@ struct ContentView: View {
         ScrollView { content() }
             .defaultScrollAnchor(.center, for: .alignment)
             .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func handleDemoExit() {
+        defer { demoExit = nil }
+        switch demoExit {
+        case .importFiles: showFileImporter = true
+        case .scan: showScanner = true
+        case nil: break
+        }
     }
 
     private func handleScanResult() {

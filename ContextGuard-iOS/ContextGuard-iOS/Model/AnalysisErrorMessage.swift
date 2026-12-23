@@ -28,10 +28,7 @@ enum AnalysisErrorMessage {
         title: "The AI Is Busy",
         message: "The on-device AI is busy right now. Please try again in a moment."
     )
-    static let modelNotReady = CheckFailure(
-        title: "AI Model Not Ready",
-        message: "The AI model is still downloading. Please try again later."
-    )
+    static let modelNotReady = AIProblem.gettingReady.failure
     static let unsupportedLanguage = CheckFailure(
         title: "Language Not Supported",
         message: "The documents are in a language the on-device AI doesn't support yet."
@@ -69,25 +66,6 @@ enum AnalysisErrorMessage {
             title: "Check Not Completed",
             message: "The analysis could not be completed. Please try again.\n\n(\(error.localizedDescription))"
         )
-    }
-
-    /// Why the on-device AI can't be used on this device right now, or `nil` if it can.
-    static func failure(for availability: SystemLanguageModel.Availability) -> CheckFailure? {
-        switch availability {
-        case .available:
-            nil
-        case .unavailable(.appleIntelligenceNotEnabled):
-            CheckFailure(
-                title: "Apple Intelligence Is Off",
-                message: "Please enable Apple Intelligence in Settings → Apple Intelligence & Siri."
-            )
-        case .unavailable(.deviceNotEligible):
-            CheckFailure(title: "Device Not Supported", message: "This device does not support Apple Intelligence.")
-        case .unavailable(.modelNotReady):
-            modelNotReady
-        case .unavailable:
-            CheckFailure(title: "AI Not Available", message: "Apple Intelligence is not available.")
-        }
     }
 
     /// Shown before the check runs, when the prompt is already known to be too long.

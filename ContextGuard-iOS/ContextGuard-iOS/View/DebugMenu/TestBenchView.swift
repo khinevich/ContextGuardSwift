@@ -200,7 +200,9 @@ struct TestBenchCaseView: View {
                     }
                 }
 
-                if allFilesLoaded {
+                if let problem = AIStatus.shared.problem {
+                    AISetupView(problem: problem)
+                } else if allFilesLoaded {
                     PrimaryButton(model: .init(title: "Check for Contradictions", symbol: CTXSymbol.check)) {
                         checker.startCheck()
                     }

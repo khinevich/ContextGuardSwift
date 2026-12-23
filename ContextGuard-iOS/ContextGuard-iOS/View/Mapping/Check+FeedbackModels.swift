@@ -2,25 +2,11 @@ import Foundation
 
 extension AnalysisProgress.Model {
     init(documents: [Document], progress: CheckProgress) {
-        self.init(documents: documents, steps: Self.makeSteps(for: progress), cancelTitle: "Cancel")
-    }
-
-    /// The demo only simulates a check, so it says so and can't be cancelled.
-    static func demo(documents: [Document]) -> Self {
-        Self(
-            documents: documents,
-            message: "Example only. In a real check, the on-device AI compares your documents here.",
-            steps: makeSteps(for: .comparing)
-        )
-    }
-
-    private init(documents: [Document], message: String? = nil, steps: [Step], cancelTitle: String? = nil) {
         self.init(
             title: String(inflected: "Checking ^[\(documents.count) document](inflect: true)"),
-            message: message,
             legend: .init(documents: documents),
-            steps: steps,
-            cancelTitle: cancelTitle
+            steps: Self.makeSteps(for: progress),
+            cancelTitle: "Cancel"
         )
     }
 

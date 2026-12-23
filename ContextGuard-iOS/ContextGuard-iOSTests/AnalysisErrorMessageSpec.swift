@@ -31,18 +31,33 @@ final class AnalysisErrorMessageSpec: QuickSpec {
             expect(AnalysisErrorMessage.tooLong(byTokens: 400).title).to(equal("Too Much Text"))
         }
 
-        describe("failure(for:) with the model's availability") {
+        describe("AIProblem") {
             it("is nil when the model can be used") {
-                expect(AnalysisErrorMessage.failure(for: SystemLanguageModel.Availability.available)).to(beNil())
+                expect(AIProblem(.available)).to(beNil())
             }
 
             it("names the reason when it can't") {
-                func message(_ reason: SystemLanguageModel.Availability.UnavailableReason) -> String? {
-                    AnalysisErrorMessage.failure(for: SystemLanguageModel.Availability.unavailable(reason))?.message
+                expect(AIProblem(.unavailable(.appleIntelligenceNotEnabled))).to(equal(.turnedOff))
+                expect(AIProblem(.unavailable(.deviceNotEligible))).to(equal(.unsupportedDevice))
+                expect(AIProblem(.unavailable(.modelNotReady))).to(equal(.gettingReady))
+                expect(AIProblem.turnedOff.failure.message).to(contain("Turn on Apple Intelligence"))
+                expect(AIProblem.unsupportedDevice.failure.message).to(contain("does not support"))
+                expect(AIProblem.gettingReady.failure.message).to(contain("still downloading"))
+            }
+
+            it("explains how to fix it, with the languages that have to match") {
+                for problem in AIProblem.allCases where problem != .unsupportedDevice {
+                    let guide = SetupGuide.Model(problem: problem)
+                    expect(guide.actionTitle).to(equal("Open Settings"), description: problem.rawValue)
+                    expect(guide.steps.joined()).to(contain("**device language** and the **Siri language**"), description: problem.rawValue)
                 }
-                expect(message(.appleIntelligenceNotEnabled)).to(contain("enable Apple Intelligence"))
-                expect(message(.deviceNotEligible)).to(contain("does not support"))
-                expect(message(.modelNotReady)).to(contain("still downloading"))
+            }
+
+            it("offers no steps when the device can't run Apple Intelligence") {
+                let guide = SetupGuide.Model(problem: .unsupportedDevice)
+                expect(guide.steps).to(beEmpty())
+                expect(guide.actionTitle).to(beNil())
+                expect(guide.message).to(contain("iPhone 15 Pro", "M1"))
             }
         }
 

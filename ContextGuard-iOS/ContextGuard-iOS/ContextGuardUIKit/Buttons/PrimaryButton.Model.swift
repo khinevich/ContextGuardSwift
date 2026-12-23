@@ -19,7 +19,6 @@ extension PrimaryButton {
 #if DEBUG
 extension PrimaryButton.Model {
     static let previewCheck = Self(title: "Check for Contradictions", symbol: CTXSymbol.check)
-    static let previewPlain = Self(title: "Get Started")
     static let previewInline = Self(title: "Next", symbol: CTXSymbol.next, size: .inline)
 }
 #endif

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Strongest action of a screen: "Check for Contradictions", "Get Started", "Next".
+/// Strongest action of a screen: "Check for Contradictions", "Next".
 struct PrimaryButton: View {
     let model: Model
     var action: () -> Void = {}
@@ -38,7 +38,6 @@ struct PrimaryButton: View {
 #Preview("PrimaryButton") {
     VStack(spacing: CTXSpacing.s4) {
         PrimaryButton(model: .previewCheck)
-        PrimaryButton(model: .previewPlain)
         PrimaryButton(model: .previewInline)
     }
     .padding(CTXSpacing.s5)

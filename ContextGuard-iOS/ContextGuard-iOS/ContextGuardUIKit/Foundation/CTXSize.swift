@@ -19,17 +19,19 @@ enum CTXSize {
     static let quoteBar: CGFloat = 3
     /// 8: colored dot before a document name.
     static let legendDot: CGFloat = 8
+    /// 4: one step in a `StepProgress`.
+    static let stepBar: CGFloat = 4
     /// 420: widest card with the steps of a check.
     static let stepsWidth: CGFloat = 420
     /// 340: list next to the open contradiction on iPad.
     static let resultsList: CGFloat = 340
     /// 280: narrowest passage before the two move below each other.
     static let passageWidth: CGFloat = 280
-    /// 40: symbol of the Home header on iPhone.
-    static let heroSymbolCompact: CGFloat = 40
+    /// 88: app icon on Home and at the start of the demo.
+    static let appIcon: CGFloat = 88
     /// 48: symbol of a `StatusMessage`.
     static let statusSymbol: CGFloat = 48
-    /// 56: symbol of the Home header on iPad and of demo steps.
+    /// 56: symbol of the last demo step and of a `SetupGuide`.
     static let heroSymbol: CGFloat = 56
     /// 80: smallest document row on iPad.
     static let documentRowRegular: CGFloat = 80

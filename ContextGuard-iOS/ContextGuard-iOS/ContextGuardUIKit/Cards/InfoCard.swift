@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Symbol with explaining text. Used in the demo, and on Home when the AI isn't available.
+/// Symbol with explaining text. Used in the demo and for the privacy note on Home.
 struct InfoCard: View {
     let model: Model
     var onLinkTap: () -> Void = {}
@@ -23,7 +23,7 @@ struct InfoCard: View {
             Image(systemName: model.symbol)
                 .font(symbolFont)
                 .foregroundStyle(model.tint.color)
-                .frame(width: model.style == .card ? CTXSize.infoSymbolColumn : nil)
+                .frame(minWidth: model.style == .card ? CTXSize.infoSymbolColumn : nil)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: CTXSpacing.s2) {

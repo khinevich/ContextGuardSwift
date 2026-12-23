@@ -2,7 +2,7 @@
 enum CTXOpacity {
     /// Info cards.
     static let surface: Double = 0.06
-    /// Icon tiles and badges.
+    /// Badges, selected or marked rows and the demo on Home.
     static let badge: Double = 0.12
     /// Quoted words inside a paragraph.
     static let highlight: Double = 0.22

@@ -1,7 +1,6 @@
 import SwiftUI
 
 /// The steps of a running check and the documents it compares.
-/// Used for a real check and, without Cancel, in the demo.
 struct AnalysisProgress: View {
     let model: Model
     var onCancel: () -> Void = {}
@@ -12,12 +11,6 @@ struct AnalysisProgress: View {
                 .font(CTXFont.title2)
                 .foregroundStyle(CTXColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-
-            if let message = model.message {
-                Text(message)
-                    .font(CTXFont.body)
-                    .foregroundStyle(CTXColor.textSecondary)
-            }
 
             DocumentLegend(model: model.legend)
 
@@ -93,7 +86,6 @@ struct AnalysisProgress: View {
     ScrollView {
         AnalysisProgress(model: .previewComparing)
         AnalysisProgress(model: .previewConfirming)
-        AnalysisProgress(model: .previewDemo)
     }
     .padding(CTXSpacing.s5)
 }

@@ -25,7 +25,7 @@ extension StatusMessage.Model {
         legend: .previewTwo, actionTitle: "Back to Documents", style: .success
     )
     static let previewError = Self(
-        title: "Apple Intelligence Is Off", message: "Please enable Apple Intelligence in Settings.",
+        title: "Too Much Text", message: "Remove a document or shorten the text.",
         actionTitle: "Back to Documents", style: .error
     )
 }

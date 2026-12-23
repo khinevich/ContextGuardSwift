@@ -34,7 +34,7 @@ struct IssueRow: View {
             }
             .padding(.horizontal, CTXSpacing.s4)
             .padding(.vertical, CTXSpacing.s3)
-            .background(CTXColor.accent.opacity(model.isSelected == true ? CTXOpacity.badge : 0))
+            .background(CTXColor.accent.opacity(model.isSelected == true ? CTXOpacity.badge : 0), in: Rectangle()) // without a shape, the row gets its own rounded corners
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -49,10 +49,7 @@ struct IssueRow: View {
             .foregroundStyle(CTXColor.textPrimary)
             .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             .multilineTextAlignment(.leading)
-            .padding(.leading, CTXSize.quoteBar + CTXSpacing.s2)
-            .overlay(alignment: .leading) {
-                Capsule().fill(quote.tint.color).frame(width: CTXSize.quoteBar)
-            }
+            .ctxQuoteBar(quote.tint)
     }
 
     private var spokenText: String {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Symbol on a small rounded square. Used in `ActionRow` and `TipRow`.
+/// White symbol on a small colored square. Used in `ActionRow`.
 struct IconTile: View {
     let model: Model
 
@@ -9,23 +9,16 @@ struct IconTile: View {
 
     var body: some View {
         Image(systemName: model.symbol)
-            .font(model.style == .solid ? CTXFont.captionBold : CTXFont.title3)
-            .foregroundStyle(model.style == .solid ? CTXColor.onFill : model.tint.color)
+            .font(CTXFont.captionBold)
+            .foregroundStyle(CTXColor.onFill)
             .frame(width: side, height: side)
-            .background(
-                model.tint.color.opacity(model.style == .solid ? 1 : CTXOpacity.badge),
-                in: CTXRadius.shape(CTXRadius.sm)
-            )
+            .background(model.tint.color, in: CTXRadius.shape(CTXRadius.sm))
             .accessibilityHidden(true)
     }
 }
 
 #if DEBUG
 #Preview("IconTile") {
-    HStack(spacing: CTXSpacing.s3) {
-        IconTile(model: .previewSolid)
-        IconTile(model: .previewTinted)
-    }
-    .padding(CTXSpacing.s5)
+    IconTile(model: .previewDemo).padding(CTXSpacing.s5)
 }
 #endif

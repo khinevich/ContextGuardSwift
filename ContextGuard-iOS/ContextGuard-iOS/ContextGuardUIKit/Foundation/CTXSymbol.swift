@@ -1,19 +1,16 @@
 /// SF Symbol names, so a symbol is changed in one place.
 enum CTXSymbol {
-    static let app = "doc.text.magnifyingglass"
     static let document = "doc.text.fill"
     static let documents = "doc.on.doc"
-    static let documentsFilled = "doc.on.doc.fill"
     static let importFiles = "folder.badge.plus"
     static let scan = "document.viewfinder"
     static let check = "sparkle.magnifyingglass"
-    static let share = "square.and.arrow.up"
     static let play = "play.fill"
+    static let tap = "hand.tap.fill"
     static let trash = "trash"
     static let preview = "eye"
     static let list = "list.bullet"
     static let grid = "square.grid.2x2"
-    static let tap = "hand.tap"
 
     static let warningFilled = "exclamationmark.triangle.fill"
     static let nothingFound = "text.magnifyingglass"
@@ -27,7 +24,9 @@ enum CTXSymbol {
     static let suggestion = "lightbulb.fill"
 
     static let intelligence = "brain.head.profile"
-    static let magic = "wand.and.stars"
+    /// Apple's own symbol: only for Apple Intelligence itself.
+    static let aiOff = "apple.intelligence.badge.xmark"
+    static let aiDownload = "arrow.down.circle.dotted"
     static let privacy = "shield.checkered"
     static let lock = "lock.shield.fill"
     static let leaf = "leaf.fill"

@@ -41,3 +41,25 @@ struct InfoSection: View {
         }
     }
 }
+
+/// A link in an `InfoPage` that opens a website in the browser.
+struct InfoLink: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        Link(destination: url) {
+            HStack(spacing: CTXSpacing.s2) {
+                Text(title)
+                    .font(CTXFont.subheadline)
+                    .multilineTextAlignment(.leading)
+                Image(systemName: CTXSymbol.external)
+                    .font(CTXFont.caption)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(CTXTint.blue.text)
+            .frame(minHeight: CTXSize.tap)
+            .contentShape(Rectangle())
+        }
+    }
+}

@@ -4,7 +4,6 @@
 //
 
 import SwiftUI
-import FoundationModels
 
 /// What the on-device model is and how much it can read. Opened from `AboutView`.
 struct OnDeviceAIView: View {
@@ -30,8 +29,8 @@ struct OnDeviceAIView: View {
             )
             InfoSection(
                 title: "Apple Intelligence",
-                text: AnalysisErrorMessage.failure(for: SystemLanguageModel.default.availability)?.message
-                    ?? "Ready on this device. You can manage it in Settings → Apple Intelligence & Siri."
+                text: AIStatus.shared.problem?.failure.message
+                    ?? "Ready on this device. You can manage it in \(AIProblem.settingsPath)."
             )
             // iOS has no public link to the Apple Intelligence section: this opens the app's own page.
             SecondaryButton(model: .init(title: "Open Settings", symbol: CTXSymbol.settings)) {

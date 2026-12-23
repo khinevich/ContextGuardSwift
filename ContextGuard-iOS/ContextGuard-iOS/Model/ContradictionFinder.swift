@@ -26,7 +26,7 @@ struct OnDeviceContradictionFinder: ContradictionFinder {
     private var model: SystemLanguageModel { .default }
 
     var unavailable: CheckFailure? {
-        AnalysisErrorMessage.failure(for: model.availability)
+        AIProblem(model.availability)?.failure
     }
 
     /// Tokens kept free for the model's answer: the topics and up to six issues of about 100 tokens each.

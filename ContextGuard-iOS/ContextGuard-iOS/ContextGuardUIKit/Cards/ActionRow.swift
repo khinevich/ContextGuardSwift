@@ -8,7 +8,7 @@ struct ActionRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: CTXSpacing.s3) {
-                IconTile(model: .init(symbol: model.symbol, tint: model.tint, style: .solid))
+                IconTile(model: .init(symbol: model.symbol, tint: model.tint))
 
                 VStack(alignment: .leading, spacing: CTXSpacing.s0) {
                     Text(model.title)

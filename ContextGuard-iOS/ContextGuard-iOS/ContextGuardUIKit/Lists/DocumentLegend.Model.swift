@@ -18,6 +18,5 @@ extension DocumentLegend.Model {
         .init(name: "DocA_Penguins.txt", tint: .document(0)),
         .init(name: "DocB_Penguins.txt", tint: .document(1)),
     ])
-    static let previewOne = Self(documents: [.init(name: "DocA_Penguins.txt", tint: .document(0))])
 }
 #endif

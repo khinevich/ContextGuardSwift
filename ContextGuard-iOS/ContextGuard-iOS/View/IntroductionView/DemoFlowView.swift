@@ -8,68 +8,75 @@
 import SwiftUI
 
 struct DemoFlowView: View {
+    /// What the user chose in the last step. The caller opens it once the demo is closed.
+    enum Exit {
+        case importFiles, scan
+    }
+
+    /// `false` = Home already has as many documents as a check can take.
+    let canAddMore: Bool
+    let onExit: (Exit) -> Void
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var step: DemoStep = .welcome
-    @State private var previewDocument: Document? = nil
-    @State private var goingForward: Bool = true
+    /// The contradictions the user spotted. Kept here, so they are still there after Back.
+    @State private var found: Set<DemoPuzzle.Topic> = []
+    @State private var previewDocument: Document?
+    @State private var goingForward = true
 
     private var layout: AppLayout { AppLayout.current(for: sizeClass) }
-    private var progress: Double {
-        Double(step.rawValue) / Double(DemoStep.allCases.count - 1)
-    }
 
     var body: some View {
         NavigationStack {
             ZStack {
+                ScrollView {
+                    VStack(spacing: layout.sectionSpacing) {
+                        stepContent
+                        // Very large buttons would cover the content, so they scroll with it there.
+                        if typeSize.isAccessibilitySize { navigationBar }
+                    }
+                    .padding(.horizontal, layout.horizontalPadding)
+                    .padding(.vertical, layout.sectionSpacing)
+                }
+                .id(step) // every step starts at the top
+                .transition(.asymmetric(
+                    insertion: .move(edge: goingForward ? .trailing : .leading).combined(with: .opacity),
+                    removal: .move(edge: goingForward ? .leading : .trailing).combined(with: .opacity)
+                ))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
                 LinearGradient(
-                    colors: [Color(.systemBackground), CTXColor.accent.opacity(CTXOpacity.surface / 2)],
+                    colors: [CTXColor.page, CTXColor.accent.opacity(CTXOpacity.surface / 2)],
                     startPoint: .top, endPoint: .bottom
                 )
                 .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    ProgressView(value: progress)
-                        .tint(CTXColor.accent)
-                        .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.top, CTXSpacing.s2)
-
-                    Text("Step \(step.rawValue + 1) of \(DemoStep.allCases.count)")
-                        .font(CTXFont.caption2)
-                        .foregroundStyle(CTXColor.textSecondary)
-                        .padding(.top, CTXSpacing.s2)
-
-                    ScrollView {
-                        VStack(spacing: layout.sectionSpacing) {
-                            stepContent
-                                .id(step)
-                                .transition(
-                                    .asymmetric(
-                                        insertion: .move(edge: goingForward ? .trailing : .leading)
-                                            .combined(with: .opacity),
-                                        removal: .move(edge: goingForward ? .leading : .trailing)
-                                            .combined(with: .opacity)
-                                    )
-                                )
-                        }
-                        // No .animation modifier — all step changes use explicit withAnimation
-                        .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.vertical, layout.sectionSpacing)
-                    }
-
-                    Divider()
+            }
+            // Bars without a background: the content scrolls behind them and is only blurred.
+            .safeAreaBar(edge: .top, spacing: 0) {
+                StepProgress(model: .init(current: step.rawValue + 1, total: DemoStep.allCases.count))
+                    .padding(.horizontal, layout.horizontalPadding)
+                    .padding(.vertical, CTXSpacing.s2)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
+            .safeAreaBar(edge: .bottom, spacing: 0) {
+                if !typeSize.isAccessibilitySize {
                     navigationBar
                         .padding(.horizontal, layout.horizontalPadding)
-                        .padding(.vertical, CTXSpacing.s4)
+                        .padding(.vertical, CTXSpacing.s3)
                 }
             }
             .navigationTitle(step.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Skip") { dismiss() }
-                        .foregroundStyle(CTXColor.textSecondary)
+                if step.next != nil {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Skip") { dismiss() }
+                            .foregroundStyle(CTXColor.textSecondary)
+                    }
                 }
             }
         }
@@ -78,147 +85,75 @@ struct DemoFlowView: View {
         }
     }
 
-    // MARK: - Step Router
-
     @ViewBuilder
     private var stepContent: some View {
         switch step {
         case .welcome:
             IntroductionWelcomeView()
-
-        case .twoDocs:
-            IntroductionDocumentStepView(
-                title: "Two contradictory documents",
-                symbol: CTXSymbol.documentsFilled,
-                tint: .blue,
-                description: "Imagine a school sends these two communications about a field trip. Can you spot the contradictions?",
-                docs: [DemoData.tripDoc, DemoData.teacherDoc],
-                nextHint: "Tap **Next** to see an example check.",
-                onPreview: { previewDocument = $0 }
+        case .puzzle:
+            IntroductionPuzzleView(found: $found) { previewDocument = $0 }
+        case .compare:
+            IntroductionCompareView(found: found) { previewDocument = $0 }
+        case .examples:
+            IntroductionExamplesView { previewDocument = $0 }
+        case .yourTurn:
+            IntroductionYourTurnView(
+                canAddMore: canAddMore,
+                onImport: { onExit(.importFiles) },
+                onScan: { onExit(.scan) }
             )
-
-        case .twoDocsAnalyzing:
-            analyzingStep([DemoData.tripDoc, DemoData.teacherDoc])
-
-        case .twoDocsResults:
-            IntroductionResultsView(
-                documents: [DemoData.tripDoc, DemoData.teacherDoc],
-                description: "The two school trip documents contradict each other in these places:",
-                issues: DemoData.twoDocIssues,
-                explanation: .init(
-                    symbol: CTXSymbol.suggestion,
-                    tint: .orange,
-                    paragraphs: [.body("**Tap a contradiction** to read both passages and a **suggested fix**. Each document keeps its own color.")]
-                )
-            )
-
-        case .singleDoc:
-            IntroductionDocumentStepView(
-                title: "Contradictions within one document",
-                symbol: CTXSymbol.document,
-                tint: .purple,
-                description: "Context Guard also catches contradictions **inside a single document**. This camp guide has several rules that contradict each other:",
-                docs: [DemoData.campDoc],
-                nextHint: "Tap **Next** to see the internal contradictions.",
-                onPreview: { previewDocument = $0 }
-            )
-
-        case .singleDocAnalyzing:
-            analyzingStep([DemoData.campDoc])
-
-        case .singleDocResults:
-            IntroductionResultsView(
-                documents: [DemoData.campDoc],
-                description: "These contradictions are **within the same document** — the camp guide contradicts its own rules:",
-                issues: DemoData.singleDocIssues
-            )
-
-        case .libraryDoc:
-            IntroductionDocumentStepView(
-                title: "A well-written document",
-                symbol: CTXSymbol.verified,
-                tint: .green,
-                description: "Not every document has contradictions. Here's a well-written library guide, and what a check looks like when there is nothing to find:",
-                docs: [DemoData.libraryDoc],
-                nextHint: "Tap **Next** to see the result.",
-                onPreview: { previewDocument = $0 }
-            )
-
-        case .libraryDocAnalyzing:
-            analyzingStep([DemoData.libraryDoc])
-
-        case .libraryDocResults:
-            IntroductionResultsView(
-                documents: [DemoData.libraryDoc],
-                issues: [],
-                explanation: .init(
-                    symbol: CTXSymbol.info,
-                    tint: .blue,
-                    paragraphs: [.body("This is what you see when a check finds nothing. It is a good sign, but not a guarantee.")]
-                )
-            )
-
-        case .tips:
-            IntroductionTipsView { dismiss() }
-        }
-    }
-
-    // MARK: - Step Helpers
-
-    /// Simulated analysis: shows the real analyzing screen, then moves on.
-    /// `.task` is cancelled when the step changes or the demo is skipped.
-    private func analyzingStep(_ docs: [Document]) -> some View {
-        AnalysisProgress(model: .demo(documents: docs))
-            .task {
-                guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
-                advance()
-            }
-    }
-
-    private func advance() {
-        guard let next = step.nextStep else { return }
-        goingForward = true
-        withAnimation(.easeInOut(duration: 0.3)) {
-            step = next
         }
     }
 
     // MARK: - Navigation Bar
 
     private var navigationBar: some View {
-        HStack {
-            // Back button — skips analyzing steps
-            if let prev = step.previousStep, !step.isAnalyzing {
-                Button {
-                    goingForward = false
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        step = prev
-                    }
-                } label: {
-                    Label("Back", systemImage: CTXSymbol.back)
-                        .frame(minHeight: CTXSize.tap)
-                        .contentShape(Rectangle())
-                }
-                .tint(CTXColor.textSecondary)
+        // Below each other when very large text doesn't fit in one row.
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                backButton
+                Spacer()
+                nextButton
             }
-
-            Spacer()
-
-            if step == .tips {
-                // "Get Started" button is in the content
-            } else if step.isAnalyzing {
-                Text("Please wait...")
-                    .font(CTXFont.subheadline)
-                    .foregroundStyle(CTXColor.textSecondary)
-            } else {
-                PrimaryButton(model: .init(title: "Next", symbol: CTXSymbol.next, size: .inline), action: advance)
+            VStack(spacing: CTXSpacing.s1) {
+                nextButton
+                backButton
             }
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    @ViewBuilder
+    private var backButton: some View {
+        if let previous = step.previous {
+            Button { go(to: previous, forward: false) } label: {
+                Label("Back", systemImage: CTXSymbol.back)
+                    .lineLimit(1)
+                    .frame(minHeight: CTXSize.inlineButtonLabel)
+            }
+            .buttonStyle(.glass) // readable on top of the content behind it
+        }
+    }
+
+    @ViewBuilder
+    private var nextButton: some View {
+        if let next = step.next {
+            PrimaryButton(model: .init(title: step.nextTitle, symbol: step.nextSymbol, size: .inline)) {
+                go(to: next, forward: true)
+            }
+        } else {
+            SecondaryButton(model: .init(title: "Done")) { dismiss() }
+        }
+    }
+
+    private func go(to step: DemoStep, forward: Bool) {
+        goingForward = forward
+        withAnimation(.easeInOut(duration: 0.3)) { self.step = step }
     }
 }
 
 // MARK: - Previews
 
 #Preview("Demo Flow") {
-    DemoFlowView()
+    DemoFlowView(canAddMore: true) { _ in }
 }

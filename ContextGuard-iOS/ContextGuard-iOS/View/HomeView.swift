@@ -6,8 +6,6 @@
 //
 
 import SwiftUI
-import FoundationModels
-import VisionKit
 
 struct HomeView: View {
     var checker: ConsistencyChecker
@@ -16,7 +14,6 @@ struct HomeView: View {
     @Binding var showDemo: Bool
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var previewDocument: Document? = nil
     @State private var useGridView: Bool = false
@@ -40,19 +37,12 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: layout.sectionSpacing) {
-                headerSection
-                availabilityNotice
-
-                // On iPhone, the check button follows the list, so it is visible without scrolling.
-                if !checker.documents.isEmpty {
-                    loadedDocumentsSection
-                    if isCompact { runCheckButton }
-                }
-
-                actionButtonsSection
-
-                if !checker.documents.isEmpty && !isCompact {
-                    runCheckButton
+                // Without the AI, nothing can be checked. Loaded documents are kept until it works.
+                if let problem = AIStatus.shared.problem {
+                    AISetupView(problem: problem)
+                        .padding(.horizontal, layout.horizontalPadding)
+                } else {
+                    checkSections
                 }
 
                 demoCard
@@ -88,34 +78,36 @@ struct HomeView: View {
         }
     }
 
+    @ViewBuilder
+    private var checkSections: some View {
+        headerSection
+
+        // On iPhone, the check button follows the list, so it is visible without scrolling.
+        if !checker.documents.isEmpty {
+            loadedDocumentsSection
+            if isCompact { runCheckButton }
+        }
+
+        importSection
+
+        if !checker.documents.isEmpty && !isCompact {
+            runCheckButton
+        }
+
+        PrivacyNote()
+            .padding(.horizontal, layout.horizontalPadding)
+    }
+
     // MARK: - Header
 
     private var headerSection: some View {
         HeroHeader(model: .init(
-            symbol: CTXSymbol.app,
-            tint: .blue,
+            image: .appIcon,
             title: "Context Guard",
             message: "Check your documents for contradictions\nusing on-device AI — fully offline, fully private.",
             size: .screen
         ))
         .padding(.horizontal, layout.horizontalPadding)
-    }
-
-    // MARK: - Apple Intelligence Status
-
-    /// Shown only while the AI check can't run, so users know before they import documents.
-    @ViewBuilder
-    private var availabilityNotice: some View {
-        if let failure = AnalysisErrorMessage.failure(for: SystemLanguageModel.default.availability) {
-            InfoCard(model: .init(
-                symbol: CTXSymbol.warning,
-                tint: .orange,
-                title: "AI Check Not Available",
-                paragraphs: [.detail("\(failure.message) You can still try the Interactive Demo.")],
-                style: .compact
-            ))
-            .padding(.horizontal, layout.horizontalPadding)
-        }
     }
 
     // MARK: - Loaded Documents
@@ -231,42 +223,15 @@ struct HomeView: View {
         .padding(.vertical, CTXSpacing.s2)
     }
 
-    // MARK: - Action Buttons
+    // MARK: - Import and Scan
 
-    private var actionButtonsSection: some View {
-        Group {
-            // Half an iPhone's width is too narrow for the accessibility text sizes.
-            if isCompact && dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: layout.cardSpacing) { actionCards }
-            } else {
-                HStack(spacing: layout.cardSpacing) { actionCards }
-                    .fixedSize(horizontal: false, vertical: true)   // both as tall as the taller one
-            }
-        }
+    private var importSection: some View {
+        ImportCards(
+            canAddMore: checker.canAddMore,
+            onImport: { showFileImporter = true },
+            onScan: { showScanner = true }
+        )
         .padding(.horizontal, layout.horizontalPadding)
-    }
-
-    @ViewBuilder
-    private var actionCards: some View {
-        let limitText = "Limit reached (\(ConsistencyChecker.maxDocuments) docs)"
-        // False without a document camera, e.g. when the iPad app runs on a Mac.
-        let canScan = VNDocumentCameraViewController.isSupported
-
-        ActionCard(model: .init(
-            symbol: CTXSymbol.importFiles,
-            title: "Import Files",
-            subtitle: checker.canAddMore ? "Select .txt or .pdf" : limitText,
-            tint: .blue,
-            isEnabled: checker.canAddMore
-        )) { showFileImporter = true }
-
-        ActionCard(model: .init(
-            symbol: CTXSymbol.scan,
-            title: "Scan Files",
-            subtitle: !canScan ? "Not available on this device" : checker.canAddMore ? "Use iPhone/iPad camera" : limitText,
-            tint: .green,
-            isEnabled: canScan && checker.canAddMore
-        )) { showScanner = true }
     }
 
     // MARK: - Run Check
@@ -284,7 +249,7 @@ struct HomeView: View {
         ActionRow(model: .init(
             symbol: CTXSymbol.play,
             title: "Interactive Demo",
-            subtitle: "See a check with sample documents",
+            subtitle: AIStatus.shared.problem == nil ? "See a check with sample documents" : "Works without Apple Intelligence",
             tint: .orange
         )) { showDemo = true }
         .padding(.horizontal, layout.horizontalPadding)
@@ -302,6 +267,8 @@ struct HomeView: View {
             InfoButton(model: .init(symbol: CTXSymbol.info, title: "About Context Guard", tint: .blue)) {
                 showAbout = true
             }
+
+            VersionLabel(onDebugMenu: openDebugMenu)
         }
         .padding(.horizontal, layout.horizontalPadding)
     }
@@ -310,6 +277,12 @@ struct HomeView: View {
         #if DEBUG
         guard opensDebugMenu else { return }
         opensDebugMenu = false
+        openDebugMenu()
+        #endif
+    }
+
+    private func openDebugMenu() {
+        #if DEBUG
         NotificationCenter.default.post(name: .openDebugMenu, object: nil)
         #endif
     }

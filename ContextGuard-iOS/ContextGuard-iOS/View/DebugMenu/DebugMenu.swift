@@ -17,11 +17,19 @@ extension UIWindow {
 
 /// DEBUG-only menu. Shake the device to open it (Simulator: Device › Shake).
 struct DebugMenuView: View {
+    @Bindable private var aiStatus = AIStatus.shared
+
     var body: some View {
         NavigationStack {
             List {
                 NavigationLink("ContextGuardUIKit") { ContextGuardUIKitCatalog() }
                 NavigationLink("Test Bench") { TestBenchView() }
+                Picker("Apple Intelligence", selection: $aiStatus.simulatedProblem) {
+                    Text("Real state").tag(AIProblem?.none)
+                    ForEach(AIProblem.allCases, id: \.self) { problem in
+                        Text(problem.failure.title).tag(AIProblem?.some(problem))
+                    }
+                }
             }
             .navigationTitle("Debug")
             .navigationBarTitleDisplayMode(.inline)

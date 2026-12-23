@@ -108,7 +108,6 @@ final class ComponentModelsSpec: QuickSpec {
                 expect(model.legend.documents.map(\.tint)).to(equal([.document(0), .document(1)]))
                 expect(model.steps.map(\.state)).to(equal([.running(fraction: nil), .waiting]))
                 expect(model.cancelTitle).to(equal("Cancel"))
-                expect(model.message).to(beNil())
             }
 
             it("counts the candidates while it checks them again") {
@@ -116,12 +115,6 @@ final class ComponentModelsSpec: QuickSpec {
                 expect(model.title).to(equal("Checking 1 document"))
                 expect(model.steps.map(\.detail)).to(equal(["5 possible contradictions", "2 of 5"]))
                 expect(model.steps.map(\.state)).to(equal([.done, .running(fraction: 0.4)]))
-            }
-
-            it("says that the demo is an example and offers no Cancel") {
-                let demo = AnalysisProgress.Model.demo(documents: [trip])
-                expect(demo.message).to(beginWith("Example only."))
-                expect(demo.cancelTitle).to(beNil())
             }
         }
     }

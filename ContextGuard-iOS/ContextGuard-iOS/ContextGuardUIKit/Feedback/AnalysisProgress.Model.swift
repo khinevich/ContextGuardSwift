@@ -5,8 +5,6 @@ extension AnalysisProgress {
     struct Model: Equatable {
         /// "Checking 2 documents"
         var title: String
-        /// Only in the demo, which says that it is an example.
-        var message: String?
         var legend: DocumentLegend.Model
         var steps: [Step]
         /// `nil` = can't be cancelled.
@@ -45,12 +43,6 @@ extension AnalysisProgress.Model {
             .init(title: "Check each one again", detail: "2 of 5", state: .running(fraction: 0.4)),
         ],
         cancelTitle: "Cancel"
-    )
-    static let previewDemo = Self(
-        title: "Checking 1 document",
-        message: "Example only. In a real check, the on-device AI compares your documents here.",
-        legend: .previewOne,
-        steps: previewComparing.steps
     )
 }
 #endif

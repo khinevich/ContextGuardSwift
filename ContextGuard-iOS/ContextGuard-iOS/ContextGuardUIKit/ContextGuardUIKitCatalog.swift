@@ -136,8 +136,7 @@ private struct IndicatorsPage: View {
                     SeverityBadge(model: .previewLow)
                 }
             }
-            Sample(caption: "IconTile · solid (demo on Home)") { IconTile(model: .previewSolid) }
-            Sample(caption: "IconTile · tinted (tips)") { IconTile(model: .previewTinted) }
+            Sample(caption: "IconTile (demo on Home)") { IconTile(model: .previewDemo) }
         }
     }
 }
@@ -156,7 +155,6 @@ private struct ButtonsPage: View {
     var body: some View {
         CatalogPage {
             Sample(caption: "PrimaryButton · large, symbol (Home)") { PrimaryButton(model: .previewCheck) }
-            Sample(caption: "PrimaryButton · large (end of the demo)") { PrimaryButton(model: .previewPlain) }
             Sample(caption: "PrimaryButton · inline (demo steps)") { PrimaryButton(model: .previewInline) }
             Sample(caption: "SecondaryButton") { SecondaryButton(model: .previewPlain) }
             Sample(caption: "SecondaryButton · symbol (On-device AI)") { SecondaryButton(model: .previewSymbol) }
@@ -176,7 +174,7 @@ private struct CardsPage: View {
             Sample(caption: "ActionRow · demo (Home)") { ActionRow(model: .previewDemo) }
             Sample(caption: "InfoCard · card") { InfoCard(model: .previewCard) }
             Sample(caption: "InfoCard · card with title, detail and link") { InfoCard(model: .previewFull) }
-            Sample(caption: "InfoCard · compact (AI not available)") { InfoCard(model: .previewCompact) }
+            Sample(caption: "InfoCard · compact (notes)") { InfoCard(model: .previewCompact) }
             Sample(caption: "PassageBlock · paragraph with the quote") { PassageBlock(model: .previewQuote) }
             Sample(caption: "PassageBlock · quote, not found in the document") { PassageBlock(model: .previewNoParagraph) }
             Sample(caption: "SuggestedFix") {
@@ -222,7 +220,6 @@ private struct ListsPage: View {
             Sample(caption: "IssueRow · very large text") {
                 IssueRow(model: .previewOpen).ctxCard().dynamicTypeSize(.accessibility3)
             }
-            Sample(caption: "TipRow · last demo step") { TipRow(model: .previewScan) }
         }
     }
 }
@@ -234,9 +231,10 @@ private struct FeedbackPage: View {
         CatalogPage {
             Sample(caption: "StatusMessage · nothing found") { StatusMessage(model: .previewSuccess) }
             Sample(caption: "StatusMessage · check failed") { StatusMessage(model: .previewError) }
+            Sample(caption: "SetupGuide · with steps (Apple Intelligence is off)") { SetupGuide(model: .previewSteps) }
+            Sample(caption: "SetupGuide · nothing to do (device not supported)") { SetupGuide(model: .previewNoSteps) }
             Sample(caption: "AnalysisProgress · comparing") { AnalysisProgress(model: .previewComparing) }
             Sample(caption: "AnalysisProgress · checking again") { AnalysisProgress(model: .previewConfirming) }
-            Sample(caption: "AnalysisProgress · demo") { AnalysisProgress(model: .previewDemo) }
             Sample(caption: "DocumentSheet · tap to open") {
                 Button("Open DocumentSheet") { isSheetShown = true }
             }
@@ -251,6 +249,10 @@ private struct NavigationPage: View {
     var body: some View {
         CatalogPage {
             Sample(caption: "HeroHeader · screen (Home)") { HeroHeader(model: .previewScreen) }
+            Sample(caption: "StepProgress · first step / third step (demo)") {
+                StepProgress(model: .previewStart)
+                StepProgress(model: .previewMiddle)
+            }
             Sample(caption: "HeroHeader · step (demo)") { HeroHeader(model: .previewStep) }
             Sample(caption: "HeroHeader · step with message") { HeroHeader(model: .previewStepMessage) }
         }

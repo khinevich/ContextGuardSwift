@@ -6,7 +6,7 @@ enum CTXFont {
     static let largeTitle = Font.largeTitle.bold()
     /// Titles of results, status and progress screens, and demo steps.
     static let title2 = Font.title2.bold()
-    /// Symbol on a tinted `IconTile`.
+    /// Status symbol of an `IssueRow`.
     static let title3 = Font.title3
     /// Section titles, action cards, large buttons.
     static let headline = Font.headline

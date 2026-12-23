@@ -5,22 +5,21 @@
 
 import SwiftUI
 
-/// Everything about the app that isn't needed for a check: the AI, privacy, the developer and the version.
+/// Everything about the app that isn't needed for a check: its motivation, the AI, privacy, the developer,
+/// the source code and the version.
 struct AboutView: View {
     /// Called after five taps on the version. Debug builds only.
     var onDebugMenu: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
 
-    #if DEBUG
-    @State private var versionTaps = 0
-    @State private var lastVersionTap = Date.distantPast
-    #endif
-
     var body: some View {
         NavigationStack {
             List {
                 Section {
+                    NavigationLink { WhyContextGuardView() } label: {
+                        label(WhyContextGuardView.title, symbol: CTXSymbol.question, tint: .indigo)
+                    }
                     NavigationLink { OnDeviceAIView() } label: {
                         label("On-device AI", symbol: CTXSymbol.info, tint: .blue)
                     }
@@ -38,8 +37,15 @@ struct AboutView: View {
                 } header: {
                     Text("Created by Mikhail Khinevich")
                         .foregroundStyle(CTXColor.textSecondary)
+                }
+
+                Section {
+                    link("Source Code on GitHub", symbol: CTXSymbol.code, url: "https://github.com/khinevich/ContextGuardSwift")
+                } header: {
+                    Text("Project")
+                        .foregroundStyle(CTXColor.textSecondary)
                 } footer: {
-                    version
+                    VersionLabel(onDebugMenu: onDebugMenu)
                 }
             }
             .navigationTitle("About")
@@ -74,38 +80,6 @@ struct AboutView: View {
             }
         }
     }
-
-    // MARK: - Version
-
-    /// "Version 2.1 (1)", read from the bundle. In Debug builds, five taps open the debug menu.
-    private var version: some View {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-
-        return Text("Version \(version) (\(build))")
-            .font(CTXFont.caption)
-            .foregroundStyle(CTXColor.textSecondary)
-            .frame(maxWidth: .infinity, minHeight: CTXSize.tap)
-            .contentShape(Rectangle())
-            #if DEBUG
-            .onTapGesture(perform: countVersionTap)
-            #endif
-            .accessibilityLabel("Version \(version), build \(build)")
-    }
-
-    #if DEBUG
-    /// Five taps, each within a second of the last, open the debug menu.
-    private func countVersionTap() {
-        let now = Date.now
-        versionTaps = now.timeIntervalSince(lastVersionTap) < 1 ? versionTaps + 1 : 1
-        lastVersionTap = now
-        if versionTaps >= 5 {
-            versionTaps = 0
-            onDebugMenu()
-        }
-    }
-    #endif
 }
 
 #Preview("About") {

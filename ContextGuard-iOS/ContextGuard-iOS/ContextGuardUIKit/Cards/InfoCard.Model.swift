@@ -18,9 +18,9 @@ extension InfoCard {
         }
 
         enum Style: Equatable {
-            /// Explanations in the demo.
+            /// Explanations in the first demo step.
             case card
-            /// Less padding and smaller text: notice on Home when the AI isn't available.
+            /// Less padding and smaller text: privacy note on Home, notes in the demo.
             case compact
         }
     }
@@ -41,8 +41,8 @@ extension InfoCard.Model {
         linkTitle: "Based on: Dietrich et al., Koli Calling 2025"
     )
     static let previewCompact = Self(
-        symbol: CTXSymbol.info, tint: .blue,
-        paragraphs: [.detail("Imports are limited to **3 files** of 1–3 pages each.")], style: .compact
+        symbol: CTXSymbol.lock, tint: .blue,
+        paragraphs: [.detail("The check runs on this device. Your documents never leave your iPhone or iPad.")], style: .compact
     )
 }
 #endif
