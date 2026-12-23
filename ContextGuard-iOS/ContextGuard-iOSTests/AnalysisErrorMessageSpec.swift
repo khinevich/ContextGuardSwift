@@ -40,7 +40,7 @@ final class AnalysisErrorMessageSpec: QuickSpec {
                 expect(AIProblem(.unavailable(.appleIntelligenceNotEnabled))).to(equal(.turnedOff))
                 expect(AIProblem(.unavailable(.deviceNotEligible))).to(equal(.unsupportedDevice))
                 expect(AIProblem(.unavailable(.modelNotReady))).to(equal(.gettingReady))
-                expect(AIProblem.turnedOff.failure.message).to(contain("Turn on Apple Intelligence"))
+                expect(AIProblem.turnedOff.failure.message).to(contain("Turn on Apple Intelligence in Settings → Apple Intelligence & Siri"))
                 expect(AIProblem.unsupportedDevice.failure.message).to(contain("does not support"))
                 expect(AIProblem.gettingReady.failure.message).to(contain("still downloading"))
             }

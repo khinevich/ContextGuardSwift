@@ -17,11 +17,8 @@ struct AboutView: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink { WhyContextGuardView() } label: {
-                        label(WhyContextGuardView.title, symbol: CTXSymbol.question, tint: .indigo)
-                    }
                     NavigationLink { OnDeviceAIView() } label: {
-                        label("On-device AI", symbol: CTXSymbol.info, tint: .blue)
+                        label("On-device AI", symbol: CTXSymbol.onDeviceAI, tint: .blue)
                     }
                     NavigationLink { AIDisclaimerView() } label: {
                         label("AI Disclaimer", symbol: CTXSymbol.warningFilled, tint: .orange)
@@ -32,6 +29,9 @@ struct AboutView: View {
                 }
 
                 Section {
+                    NavigationLink { WhyContextGuardView() } label: {
+                        label(WhyContextGuardView.title, symbol: CTXSymbol.question, tint: .indigo)
+                    }
                     link("LinkedIn", symbol: CTXSymbol.person, url: "https://www.linkedin.com/in/mikhail-khinevich-a56399219/")
                     link("GitHub", symbol: CTXSymbol.code, url: "https://github.com/khinevich")
                 } header: {

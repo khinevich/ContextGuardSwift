@@ -24,6 +24,7 @@ enum CTXSymbol {
     static let suggestion = "lightbulb.fill"
 
     static let intelligence = "brain.head.profile"
+    static let onDeviceAI = "sparkles.tv"
     /// Apple's own symbol: only for Apple Intelligence itself.
     static let aiOff = "apple.intelligence.badge.xmark"
     static let aiDownload = "arrow.down.circle.dotted"

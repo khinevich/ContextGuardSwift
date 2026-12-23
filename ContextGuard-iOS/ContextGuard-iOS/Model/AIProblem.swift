@@ -24,11 +24,11 @@ enum AIProblem: String, CaseIterable {
         }
     }
 
-    /// The short version, for a check that couldn't start and for the On-device AI page.
+    /// The short version, for a check that couldn't start and for the On-device AI page. Plain text, without `**bold**`.
     var failure: CheckFailure {
         switch self {
         case .turnedOff:
-            CheckFailure(title: "Apple Intelligence Is Off", message: "Turn on Apple Intelligence in \(Self.settingsPath).")
+            CheckFailure(title: "Apple Intelligence Is Off", message: "Turn on Apple Intelligence in \(Self.settingsPath.replacing("**", with: "")).")
         case .gettingReady:
             CheckFailure(title: "AI Model Not Ready", message: "The AI model is still downloading. Please try again later.")
         case .unsupportedDevice:
@@ -38,8 +38,8 @@ enum AIProblem: String, CaseIterable {
         }
     }
 
-    /// The name of the section depends on the iOS version: https://support.apple.com/en-us/120499
-    static let settingsPath = "Settings → Apple Intelligence & Siri (or just Siri, depending on the iOS version)"
+    /// For `Text(ctxMarkdown:)`. The name of the section depends on the iOS version: https://support.apple.com/en-us/120499
+    static let settingsPath = "**Settings** → **Apple Intelligence & Siri** (or just Siri, depending on the iOS version)"
 
     /// Requirements, supported devices and languages. Without a region, so Apple opens the user's own.
     static let supportURL = URL(string: "https://support.apple.com/121115")!

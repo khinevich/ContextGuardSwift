@@ -17,6 +17,14 @@ struct OnDeviceAIView: View {
         return "The AI reads about **\(contextTokens.formatted()) tokens** (~\(words.formatted()) words) at once, including its instructions and answer."
     }
 
+    private var status: String {
+        switch AIStatus.shared.problem {
+        case nil:          "Ready on this device. You can manage it in \(AIProblem.settingsPath)."
+        case .turnedOff:   "Turn on Apple Intelligence in \(AIProblem.settingsPath)."
+        case let problem?: problem.failure.message
+        }
+    }
+
     var body: some View {
         InfoPage(title: "On-device AI") {
             InfoSection(
@@ -29,8 +37,7 @@ struct OnDeviceAIView: View {
             )
             InfoSection(
                 title: "Apple Intelligence",
-                text: AIStatus.shared.problem?.failure.message
-                    ?? "Ready on this device. You can manage it in \(AIProblem.settingsPath)."
+                text: status
             )
             // iOS has no public link to the Apple Intelligence section: this opens the app's own page.
             SecondaryButton(model: .init(title: "Open Settings", symbol: CTXSymbol.settings)) {
